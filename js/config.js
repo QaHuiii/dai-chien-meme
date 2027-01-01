@@ -20,6 +20,7 @@
     JUMP_VEL: 750,
     DOUBLE_JUMP_VEL: 800,
     GRAVITY: 2150,
+    FAST_FALL_VEL: 1380,
     J_COMBO_WINDOW: 0.72,
     HURTBOX: { width: 92, height: 168 },
     BLOCK_DAMAGE_MULT: 0.25,
@@ -33,7 +34,7 @@
     DISTANCE: 220,
     DURATION: 0.11,
     IFRAMES: 0.15,
-    COOLDOWN: 2.0,
+    COOLDOWN: 0,
     COST: 0
   };
 

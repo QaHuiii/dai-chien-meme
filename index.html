@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/ui/icon_trophy.png" />
   <title>Đại Chiến Meme — PK Arena (Online &amp; AI)</title>
-  <link rel="stylesheet" href="css/game.css?v=3" />
+  <link rel="stylesheet" href="css/game.css?v=4" />
 </head>
 <body>
   <div class="page">
@@ -142,7 +142,7 @@
             <span class="lol-key">SH</span>
             <span class="lol-cd-sweep"></span>
             <span class="lol-cd-text"></span>
-            <span class="lol-tip">Lướt Nhanh (Shift/E) • 2.0s</span>
+            <span class="lol-tip">Lướt Nhanh (Shift/E) • Không hồi</span>
           </button>
 
           <button class="lol-slot dodge-slot" id="btn_dodge" type="button">
@@ -173,20 +173,19 @@
 
       <!-- Mobile Touch Controls (shown on touch / mobile landscape mode) -->
       <div class="mobile-controls" id="mobileControls" aria-label="Phím điều khiển cảm ứng">
-        <!-- Left Thumb: Block + Circular Virtual Joystick -->
-        <div class="mc-left">
-          <button class="mc-btn mc-block-btn" id="mc_block" type="button" aria-label="Đỡ đòn">
-            <span class="mc-btn-icon">🛡️</span>
-            <span class="mc-btn-lbl">ĐỠ</span>
-          </button>
-          <div class="mc-joystick" id="mcJoystick" role="group" aria-label="Cần gạt di chuyển, nhảy, lướt, né">
-            <div class="mc-joy-ring"></div>
-            <span class="mc-joy-ind mc-ind-up" id="mcJoyUp">▲</span>
-            <span class="mc-joy-ind mc-ind-down" id="mcJoyDown">▼</span>
-            <span class="mc-joy-ind mc-ind-left" id="mcJoyLeft">◀</span>
-            <span class="mc-joy-ind mc-ind-right" id="mcJoyRight">▶</span>
-            <div class="mc-joy-knob" id="mcJoyKnob"></div>
-          </div>
+        <!-- Left Thumb: Block + Dynamic Floating Joystick Zone -->
+        <div class="mc-joy-zone" id="mcJoyZone" aria-label="Vùng chạm điều khiển joystick nổi"></div>
+        <button class="mc-btn mc-block-btn mc-block-float" id="mc_block" type="button" aria-label="Đỡ đòn">
+          <span class="mc-btn-icon">🛡️</span>
+          <span class="mc-btn-lbl">ĐỠ</span>
+        </button>
+        <div class="mc-joystick floating" id="mcJoystick" role="group" aria-label="Cần gạt di chuyển, nhảy chéo, lướt, rơi nhanh">
+          <div class="mc-joy-ring"></div>
+          <span class="mc-joy-ind mc-ind-up" id="mcJoyUp">▲</span>
+          <span class="mc-joy-ind mc-ind-down" id="mcJoyDown">▼</span>
+          <span class="mc-joy-ind mc-ind-left" id="mcJoyLeft">◀</span>
+          <span class="mc-joy-ind mc-ind-right" id="mcJoyRight">▶</span>
+          <div class="mc-joy-knob" id="mcJoyKnob"></div>
         </div>
 
         <!-- Bottom-Center Slim Energy Strip (touch mode) -->
@@ -197,15 +196,20 @@
           </div>
         </div>
 
-        <!-- Right Thumb: Tag Button + Arc Skill Cluster -->
+        <!-- Right Thumb: Tag + Dodge Buttons + Arc Skill Cluster -->
         <div class="mc-right">
-          <!-- Utility Row (kept clean with only Tag/Switch; Jump/Dash/Dodge moved to joystick) -->
           <div class="mc-util-row">
             <button class="mc-btn mc-util-btn mc-tag-btn" id="mc_tag" type="button" aria-label="Đổi tướng">
               <span class="mc-icon">🔄</span>
               <span class="mc-cd-sweep"></span>
               <span class="mc-cd-text"></span>
               <span class="mc-mini-lbl">ĐỔI</span>
+            </button>
+            <button class="mc-btn mc-util-btn mc-dodge-btn" id="mc_dodge" type="button" aria-label="Né đòn">
+              <span class="mc-icon">🌀</span>
+              <span class="mc-cd-sweep"></span>
+              <span class="mc-cd-text"></span>
+              <span class="mc-mini-lbl">NÉ</span>
             </button>
           </div>
 
@@ -599,17 +603,17 @@
   <script src="assets/characters/yasuo/yasuo_spritesheet.js"></script>
   <script src="assets/characters/redfan/redfan_spritesheet.js"></script>
   <script src="assets/characters/bluebird/bluebird_spritesheet.js"></script>
-  <script src="js/config.js"></script>
+  <script src="js/config.js?v=4"></script>
   <script src="js/skill_icons.js"></script>
   <script src="js/characters.js"></script>
   <script src="js/maps.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/vfx.js"></script>
-  <script src="js/fighter.js?v=3"></script>
+  <script src="js/fighter.js?v=4"></script>
   <script src="js/ai.js"></script>
   <script src="js/net.js"></script>
   <script src="js/simulator.js"></script>
-  <script src="js/mobile.js?v=3"></script>
-  <script src="js/game.js?v=3"></script>
+  <script src="js/mobile.js?v=4"></script>
+  <script src="js/game.js?v=4"></script>
 </body>
 </html>

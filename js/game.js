@@ -2329,9 +2329,10 @@
       });
 
       const dcd = lf.dashCooldown;
-      this.ui.dashButton.btn.classList.toggle('on-cd', dcd > 0);
-      if (dcd > 0) {
-        const deg = Math.min(360, (dcd / this.cfg.DASH.COOLDOWN) * 360);
+      const dashMaxCd = this.cfg.DASH.COOLDOWN || 0;
+      this.ui.dashButton.btn.classList.toggle('on-cd', dcd > 0 && dashMaxCd > 0);
+      if (dcd > 0 && dashMaxCd > 0) {
+        const deg = Math.min(360, (dcd / dashMaxCd) * 360);
         this.ui.dashButton.cdSweep.style.setProperty('--cd-deg', deg.toFixed(1) + 'deg');
         this.ui.dashButton.cdText.textContent = dcd >= 1 ? Math.ceil(dcd) : dcd.toFixed(1);
       } else {

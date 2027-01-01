@@ -2,21 +2,30 @@
   window.MemePK = window.MemePK || {};
 
   // ========================================================
-  // VIRTUAL JOYSTICK SENSITIVITY CONFIG (dễ chỉnh khi test!)
+  // DYNAMIC / FLOATING JOYSTICK SENSITIVITY CONFIG
   // ========================================================
   const JOYSTICK_CFG = {
     MAX_RADIUS: 44,         // Bán kính kéo tối đa của núm tròn (px logic)
-    MOVE_DEADZONE: 0.20,    // Ngưỡng đi bộ trái/phải (~20%)
-    FLICK_TRIGGER: 0.62,    // Ngưỡng gạt mạnh để tính 1 lần flick (>60%)
-    FLICK_RESET: 0.25,      // Ngưỡng thả về gần tâm để reset flick (<25%)
-    DOUBLE_FLICK_MS: 300,   // Khoảng thời gian tối đa giữa 2 lần gạt cùng hướng (<=300ms)
-    DASH_DEBOUNCE_MS: 420,  // Chống kích hoạt lặp Lướt sau khi vừa dash (ms)
-    UP_TRIGGER: -0.50,      // Ngưỡng gạt lên để Nhảy / Nhảy kép (trục Y <= -50%)
-    UP_RESET: -0.22,        // Ngưỡng hạ về vùng giữa để cho phép gạt nhảy bậc 2
-    UP_AXIS_RATIO: 0.55,    // |ny| >= |nx| * 0.55 (hỗ trợ cả lên thẳng lẫn chéo lên)
-    DOWN_TRIGGER: 0.55,     // Ngưỡng gạt xuống để Né (đất) / Rơi nhanh (trên không)
-    DOWN_RESET: 0.25,       // Ngưỡng thả về vùng giữa sau khi gạt xuống
-    DOWN_AXIS_RATIO: 0.65   // |ny| >= |nx| * 0.65 (tránh né nhầm khi đi ngang)
+    MOVE_DEADZONE: 0.18,    // Ngưỡng đi bộ trái/phải (~18%)
+
+    // LƯỚT (Double-flick trái/phải, KHÔNG hồi chiêu)
+    FLICK_TRIGGER: 0.58,    // Ngưỡng gạt mạnh để tính 1 lần flick (>58%)
+    FLICK_RESET: 0.26,      // Ngưỡng thả về gần tâm để reset flick (<26%)
+    DOUBLE_FLICK_MS: 320,   // Thời gian tối đa giữa 2 lần gạt cùng hướng (<=320ms)
+    DASH_DEBOUNCE_MS: 40,   // Chống nhiễu cực ngắn (~2 frame), KHÔNG khóa hồi chiêu
+
+    // NHẢY & NHẢY CHÉO (edge-trigger, không hồi chiêu)
+    UP_TRIGGER: -0.34,      // Thành phần hướng lên (ny <= -34%) là kích hoạt nhảy
+    UP_RESET: -0.16,        // Hạ nhẹ về gần giữa để mở khóa gạt nhảy bậc 2
+    UP_AXIS_RATIO: 0.32,    // |ny| >= |nx| * 0.32 (lệch tối đa ~72° khỏi trục dọc = >=18° trên phương ngang)
+
+    // RƠI NHANH (chỉ kích hoạt khi đang trên không, KHÔNG còn kích hoạt Né)
+    DOWN_TRIGGER: 0.48,     // Ngưỡng gạt xuống để rơi nhanh (ny >= 48%)
+    DOWN_RESET: 0.22,       // Ngưỡng thả về vùng giữa sau khi gạt xuống
+    DOWN_AXIS_RATIO: 0.55,  // |ny| >= |nx| * 0.55
+
+    // Vùng loại trừ an toàn quanh nút ĐỠ để không spawn joystick nhầm
+    BLOCK_EXCLUSION_PAD: 14
   };
 
   function detectTouchDevice() {
@@ -45,14 +54,16 @@
         block: false
       };
 
-      // Virtual joystick gesture state (isolated per pointerId for true multi-touch)
+      // Dynamic floating joystick state (isolated per pointerId for true multi-touch)
       this.joyPointerId = null;
+      this.joyCenterX = 0;
+      this.joyCenterY = 0;
       this.joyUpLatched = false;
       this.joyDownLatched = false;
       this.joyActiveFlickDir = 0;   // -1 | 0 | 1 while stick is pushed past FLICK_TRIGGER
       this.joyLastFlickDir = 0;     // -1 | 0 | 1 waiting for second flick
       this.joyLastFlickAt = 0;      // timestamp when first flick returned near center
-      this.joyLastDashAt = 0;       // debounce timestamp for dash
+      this.joyLastDashAt = 0;       // ultra-short anti-glitch timestamp (40ms)
       this.joyFlashTimer = null;
 
       this.blockPointerIds = new Set();
@@ -62,6 +73,7 @@
         arenaShell: document.getElementById('arenaShell'),
         mobileControls: document.getElementById('mobileControls'),
         btnToggleTouch: document.getElementById('btnToggleTouch'),
+        joyZone: document.getElementById('mcJoyZone'),
         joystick: document.getElementById('mcJoystick'),
         joyKnob: document.getElementById('mcJoyKnob'),
         joyUp: document.getElementById('mcJoyUp'),
@@ -69,6 +81,7 @@
         joyLeft: document.getElementById('mcJoyLeft'),
         joyRight: document.getElementById('mcJoyRight'),
         btnBlock: document.getElementById('mc_block'),
+        btnDodge: document.getElementById('mc_dodge'),
         btnTag: document.getElementById('mc_tag'),
         energyFill: document.getElementById('mcEnergyFill'),
         energyText: document.getElementById('mcEnergyText'),
@@ -108,11 +121,6 @@
       if (navigator && typeof navigator.vibrate === 'function') {
         try { navigator.vibrate(ms || 10); } catch (_) {}
       }
-    }
-
-    _isIOS() {
-      const ua = navigator.userAgent || '';
-      return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     }
 
     _isStandalone() {
@@ -169,9 +177,14 @@
 
     _initUtilityIcons() {
       const lib = window.MemePK.SkillIcons;
-      if (!lib || !this.ui.btnTag) return;
-      const el = this.ui.btnTag.querySelector('.mc-icon');
-      if (el) el.innerHTML = lib.getUtility('tag');
+      if (!lib) return;
+      const setIcon = (btn, key) => {
+        if (!btn) return;
+        const el = btn.querySelector('.mc-icon');
+        if (el) el.innerHTML = lib.getUtility(key);
+      };
+      setIcon(this.ui.btnTag, 'tag');
+      setIcon(this.ui.btnDodge, 'dodge');
     }
 
     _syncTouchMode() {
@@ -244,18 +257,54 @@
       const j = this.ui.joystick;
       if (!j) return;
       j.classList.remove('flash-dash', 'flash-jump', 'flash-dodge');
-      // Force reflow so rapid consecutive gestures replay glow cleanly
       void j.offsetWidth;
       j.classList.add(cls);
       clearTimeout(this.joyFlashTimer);
       this.joyFlashTimer = setTimeout(() => {
         j.classList.remove('flash-dash', 'flash-jump', 'flash-dodge');
-      }, 200);
+      }, 180);
+    }
+
+    _isInBlockExclusion(clientX, clientY) {
+      const btn = this.ui.btnBlock;
+      if (!btn) return false;
+      const r = btn.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return false;
+      const pad = JOYSTICK_CFG.BLOCK_EXCLUSION_PAD;
+      return clientX >= r.left - pad && clientX <= r.right + pad &&
+             clientY >= r.top - pad && clientY <= r.bottom + pad;
+    }
+
+    _placeFloatingJoystick(clientX, clientY) {
+      const j = this.ui.joystick;
+      if (!j) return;
+      const vv = window.visualViewport;
+      const viewLeft = vv ? (vv.offsetLeft || 0) : 0;
+      const viewTop = vv ? (vv.offsetTop || 0) : 0;
+      const viewW = vv ? vv.width : window.innerWidth;
+      const viewH = vv ? vv.height : window.innerHeight;
+
+      const halfSize = (j.offsetWidth || 118) / 2;
+      const margin = halfSize + 10;
+      const cx = Math.max(viewLeft + margin, Math.min(viewLeft + viewW * 0.48 - halfSize * 0.5, clientX));
+      const cy = Math.max(viewTop + viewH * 0.24 + halfSize, Math.min(viewTop + viewH - margin, clientY));
+
+      this.joyCenterX = cx;
+      this.joyCenterY = cy;
+      j.style.left = cx.toFixed(1) + 'px';
+      j.style.top = cy.toFixed(1) + 'px';
+      j.classList.add('visible', 'dragging');
+    }
+
+    _hideFloatingJoystick() {
+      const j = this.ui.joystick;
+      if (!j) return;
+      j.classList.remove('visible', 'dragging', 'flash-dash', 'flash-jump', 'flash-dodge');
     }
 
     _setKnobVisual(dxPx, dyPx, dragging, upActive, downActive) {
       const j = this.ui.joystick;
-      if (j) j.classList.toggle('dragging', !!dragging);
+      if (j && dragging) j.classList.add('dragging');
       if (this.ui.joyKnob) {
         this.ui.joyKnob.style.transform =
           'translate(calc(-50% + ' + dxPx.toFixed(1) + 'px), calc(-50% + ' + dyPx.toFixed(1) + 'px))';
@@ -278,32 +327,21 @@
     _triggerDash(dir) {
       const g = this.game;
       if (!g || g.phase !== 'fighting' || g.paused) return;
-      const lf = g._getLocalFighter();
-      if (lf && lf.dashCooldown > 0) return;
+      // No dash cooldown: only guard against overlapping inside an active blink animation via fighter.canDash()
       this._flashJoystick('flash-dash');
       this._haptic(14);
       if (g.mode === 'online') g.net.sendInput({ dash: true, dashDir: dir });
       else { g.queuedDash = true; g.queuedDashDir = dir; }
     }
 
-    _triggerDodgeOrFastFall() {
+    _triggerFastFall() {
       const g = this.game;
       if (!g || g.phase !== 'fighting' || g.paused) return;
       const lf = g._getLocalFighter();
       if (!lf) return;
       const groundY = g.cfg.ARENA.GROUND_Y;
-      const onGround = lf.y >= groundY - 2;
-
-      if (onGround) {
-        if (lf.dodgeCooldown > 0) {
-          g.vfx.spawnFloatingText(lf.x, lf.y - 190, 'Hồi né ' + lf.dodgeCooldown.toFixed(1) + 's!', '#67e8f9', 0.9);
-          return;
-        }
-        this._flashJoystick('flash-dodge');
-        this._haptic(12);
-        if (g.mode === 'online') g.net.sendInput({ dodge: true });
-        else g.queuedDodge = true;
-      } else {
+      // Down flick ONLY triggers fast-fall when airborne (never triggers Dodge!)
+      if (lf.y < groundY - 2) {
         this._flashJoystick('flash-dodge');
         this._haptic(8);
         if (g.mode === 'online') g.net.sendInput({ fastFall: true });
@@ -315,15 +353,11 @@
       const j = this.ui.joystick;
       if (!j) return;
       const cfg = JOYSTICK_CFG;
-      const rect = j.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      // Scale max radius proportionally if joystick is CSS-scaled on short viewports
-      const visualScale = rect.width > 0 ? (rect.width / (j.offsetWidth || 118)) : 1;
-      const maxR = cfg.MAX_RADIUS * visualScale;
+      const joyWidth = j.offsetWidth || 118;
+      const maxR = cfg.MAX_RADIUS * (joyWidth / 118);
 
-      let rx = clientX - cx;
-      let ry = clientY - cy;
+      let rx = clientX - this.joyCenterX;
+      let ry = clientY - this.joyCenterY;
       const dist = Math.hypot(rx, ry);
       if (dist > maxR && dist > 0) {
         const s = maxR / dist;
@@ -331,25 +365,21 @@
         ry *= s;
       }
 
-      // Convert back to unscaled CSS px for knob transform
-      const knobDx = visualScale > 0 ? (rx / visualScale) : rx;
-      const knobDy = visualScale > 0 ? (ry / visualScale) : ry;
-
-      // Normalized stick axes in [-1, 1]
+      // Normalized axes in [-1, 1]
       const nx = maxR > 0 ? (rx / maxR) : 0;
       const ny = maxR > 0 ? (ry / maxR) : 0;
       const absX = Math.abs(nx);
       const absY = Math.abs(ny);
       const now = performance.now();
 
-      // 1) Horizontal walk (deadzone ~20%)
+      // 1) Horizontal walk (works simultaneously with diagonal jump!)
       const newLeft = nx <= -cfg.MOVE_DEADZONE;
       const newRight = nx >= cfg.MOVE_DEADZONE;
       const horizChanged = newLeft !== this.state.left || newRight !== this.state.right;
       this.state.left = newLeft;
       this.state.right = newRight;
 
-      // 2) Up gesture -> Jump / Double Jump (edge-triggered!)
+      // 2) Up & Diagonal-Up -> Jump / Double Jump (edge-triggered, no cooldown)
       const isUp = ny <= cfg.UP_TRIGGER && absY >= absX * cfg.UP_AXIS_RATIO;
       if (isUp && !this.joyUpLatched) {
         this.joyUpLatched = true;
@@ -358,17 +388,17 @@
         this.joyUpLatched = false;
       }
 
-      // 3) Down gesture -> Ground: Dodge | Air: Fast-Fall (edge-triggered!)
+      // 3) Down -> Fast-Fall ONLY when airborne (NO dodge here!)
       const isDown = ny >= cfg.DOWN_TRIGGER && absY >= absX * cfg.DOWN_AXIS_RATIO;
       if (isDown && !this.joyDownLatched) {
         this.joyDownLatched = true;
-        this._triggerDodgeOrFastFall();
+        this._triggerFastFall();
       } else if (ny <= cfg.DOWN_RESET) {
         this.joyDownLatched = false;
       }
 
-      // 4) Double-flick Left/Right -> Dash (pull >62%, return <25% or lift, flick same dir <=300ms)
-      const isHorizDominant = absX >= absY * 1.15;
+      // 4) Double-flick Left/Right -> Continuous Dash (no cooldown, ultra-short anti-glitch)
+      const isHorizDominant = !isUp && !isDown && absX >= absY * 1.25;
       if (absX >= cfg.FLICK_TRIGGER && isHorizDominant) {
         const dir = nx > 0 ? 1 : -1;
         if (this.joyActiveFlickDir === 0) {
@@ -377,17 +407,15 @@
             (now - this.joyLastFlickAt) <= cfg.DOUBLE_FLICK_MS &&
             (now - this.joyLastDashAt) >= cfg.DASH_DEBOUNCE_MS
           ) {
-            // Second flick matched within window -> DASH!
             this.joyLastDashAt = now;
             this.joyLastFlickDir = 0;
             this.joyLastFlickAt = 0;
-            this.joyActiveFlickDir = dir; // stay latched until stick returns near center
+            this.joyActiveFlickDir = dir; // stay latched until stick returns near neutral / lifts
             this._triggerDash(dir);
           } else {
             this.joyActiveFlickDir = dir;
           }
         } else if (this.joyActiveFlickDir !== dir) {
-          // Switched directly across without pausing in neutral
           this.joyActiveFlickDir = dir;
           this.joyLastFlickDir = 0;
           this.joyLastFlickAt = 0;
@@ -400,7 +428,7 @@
         }
       }
 
-      this._setKnobVisual(knobDx, knobDy, true, isUp, isDown);
+      this._setKnobVisual(rx, ry, true, isUp, isDown);
 
       if (horizChanged && this.game && this.game.mode === 'online' && this.game.screen === 'playing' && this.game.phase === 'fighting') {
         this.game._syncOnlineHeld(false);
@@ -416,13 +444,14 @@
       this.joyDownLatched = false;
 
       if (recordFlick && this.joyActiveFlickDir !== 0) {
-        // Lifting thumb cleanly after flick counts as returning to center!
         this.joyLastFlickDir = this.joyActiveFlickDir;
         this.joyLastFlickAt = now;
       }
       this.joyActiveFlickDir = 0;
 
       this._setKnobVisual(0, 0, false, false, false);
+      this._hideFloatingJoystick();
+
       if (this.game && this.game.mode === 'online' && this.game.screen === 'playing' && this.game.phase === 'fighting') {
         this.game._syncOnlineHeld(false);
       }
@@ -438,6 +467,7 @@
       this.joyDownLatched = false;
       this.joyActiveFlickDir = 0;
       this._setKnobVisual(0, 0, false, false, false);
+      this._hideFloatingJoystick();
       if (this.ui.btnBlock) this.ui.btnBlock.classList.remove('pressed');
       if (this.game && this.game.mode === 'online' && this.game.screen === 'playing' && this.game.phase === 'fighting') {
         this.game._syncOnlineHeld(true);
@@ -445,7 +475,6 @@
     }
 
     _bindEvents() {
-      // Unlock audio + attempt fullscreen landscape on very first user gesture
       const firstInteract = (e) => {
         if (this.game && this.game.audio) this.game.audio.unlock();
         const tag = e && e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
@@ -457,7 +486,6 @@
       window.addEventListener('touchstart', firstInteract, { passive: true, once: true });
       window.addEventListener('pointerdown', firstInteract, { passive: true, once: true });
 
-      // Block iOS Safari pinch-zoom gestures
       const stopGesture = (e) => { e.preventDefault(); };
       document.addEventListener('gesturestart', stopGesture, { passive: false });
       document.addEventListener('gesturechange', stopGesture, { passive: false });
@@ -567,18 +595,21 @@
         if (document.hidden) this.clearHeld();
       });
 
-      // ---- VIRTUAL JOYSTICK (Pointer Events + pointerId capture) ----
-      const joy = this.ui.joystick;
-      if (joy) {
-        joy.addEventListener('pointerdown', (e) => {
+      // ---- DYNAMIC FLOATING JOYSTICK ZONE (Pointer Events + pointerId capture) ----
+      const zone = this.ui.joyZone;
+      if (zone) {
+        zone.addEventListener('pointerdown', (e) => {
+          if (this.joyPointerId !== null) return;
+          if (e.target && e.target.closest && e.target.closest('#mc_block')) return;
+          if (this._isInBlockExclusion(e.clientX, e.clientY)) return;
           e.preventDefault();
           if (this.game && this.game.audio) this.game.audio.unlock();
-          if (this.joyPointerId !== null) return;
           this.joyPointerId = e.pointerId;
-          try { joy.setPointerCapture(e.pointerId); } catch (_) {}
+          try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+          this._placeFloatingJoystick(e.clientX, e.clientY);
           this._processJoystickPoint(e.clientX, e.clientY);
         });
-        joy.addEventListener('pointermove', (e) => {
+        zone.addEventListener('pointermove', (e) => {
           if (e.pointerId !== this.joyPointerId) return;
           e.preventDefault();
           this._processJoystickPoint(e.clientX, e.clientY);
@@ -588,9 +619,9 @@
           e.preventDefault();
           this._releaseJoystick(e.type === 'pointerup');
         };
-        joy.addEventListener('pointerup', endJoy);
-        joy.addEventListener('pointercancel', endJoy);
-        joy.addEventListener('lostpointercapture', endJoy);
+        zone.addEventListener('pointerup', endJoy);
+        zone.addEventListener('pointercancel', endJoy);
+        zone.addEventListener('lostpointercapture', endJoy);
       }
 
       // ---- BLOCK BUTTON (Hold, independent pointerIds) ----
@@ -598,6 +629,7 @@
       if (blockBtn) {
         blockBtn.addEventListener('pointerdown', (e) => {
           e.preventDefault();
+          e.stopPropagation();
           if (this.game && this.game.audio) this.game.audio.unlock();
           this.blockPointerIds.add(e.pointerId);
           try { blockBtn.setPointerCapture(e.pointerId); } catch (_) {}
@@ -630,6 +662,7 @@
         if (!btn) return;
         btn.addEventListener('pointerdown', (e) => {
           e.preventDefault();
+          e.stopPropagation();
           btn.classList.add('pressed');
           if (this.game && this.game.audio) this.game.audio.unlock();
           this._haptic(hapticMs || 10);
@@ -669,6 +702,19 @@
           else { g.queuedSkill = k; g.queuedSkillDir = dir; }
         }, k === 'skill4' ? 20 : 10);
       });
+
+      // Dodge button (NÉ - restored on the right side)
+      bindTap(this.ui.btnDodge, () => {
+        const g = this.game;
+        if (!g || g.phase !== 'fighting' || g.paused) return;
+        const lf = g._getLocalFighter();
+        if (lf && lf.dodgeCooldown > 0) {
+          g.vfx.spawnFloatingText(lf.x, lf.y - 190, 'Hồi né ' + lf.dodgeCooldown.toFixed(1) + 's!', '#67e8f9', 0.9);
+          return;
+        }
+        if (g.mode === 'online') g.net.sendInput({ dodge: true });
+        else g.queuedDodge = true;
+      }, 12);
 
       // Tag switch (ĐỔI)
       bindTap(this.ui.btnTag, () => {
@@ -726,6 +772,21 @@
         }
       }
 
+      const applyCd = (btn, cd, maxCd) => {
+        if (!btn) return;
+        btn.classList.toggle('on-cd', cd > 0);
+        const sweep = btn.querySelector('.mc-cd-sweep');
+        const textEl = btn.querySelector('.mc-cd-text');
+        if (cd > 0) {
+          const deg = Math.min(360, (cd / Math.max(0.01, maxCd)) * 360);
+          if (sweep) sweep.style.setProperty('--cd-deg', deg.toFixed(1) + 'deg');
+          if (textEl) textEl.textContent = cd >= 1 ? Math.ceil(cd) : cd.toFixed(1);
+        } else {
+          if (sweep) sweep.style.setProperty('--cd-deg', '0deg');
+          if (textEl) textEl.textContent = '';
+        }
+      };
+
       ['punch', 'skill1', 'skill2', 'skill3', 'skill4'].forEach((k) => {
         const def = lf.getSkillDef(k);
         const entry = this.ui.skills[k];
@@ -750,18 +811,13 @@
         }
       });
 
+      if (this.ui.btnDodge) {
+        applyCd(this.ui.btnDodge, lf.dodgeCooldown || 0, cfg.DODGE.COOLDOWN);
+        this.ui.btnDodge.classList.toggle('combo-ready', (lf.dodgeWindow || 0) > 0);
+      }
+
       if (this.ui.btnTag) {
-        this.ui.btnTag.classList.toggle('on-cd', (tagCd || 0) > 0);
-        const sweep = this.ui.btnTag.querySelector('.mc-cd-sweep');
-        const textEl = this.ui.btnTag.querySelector('.mc-cd-text');
-        if ((tagCd || 0) > 0) {
-          const deg = Math.min(360, (tagCd / Math.max(0.01, cfg.TAG.COOLDOWN)) * 360);
-          if (sweep) sweep.style.setProperty('--cd-deg', deg.toFixed(1) + 'deg');
-          if (textEl) textEl.textContent = tagCd >= 1 ? Math.ceil(tagCd) : tagCd.toFixed(1);
-        } else {
-          if (sweep) sweep.style.setProperty('--cd-deg', '0deg');
-          if (textEl) textEl.textContent = '';
-        }
+        applyCd(this.ui.btnTag, tagCd || 0, cfg.TAG.COOLDOWN);
       }
     }
   }
