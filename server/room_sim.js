@@ -554,6 +554,7 @@ class RoomSimulation {
     nextF.titanTimer = 0;
     nextF.gatlingShotsLeft = 0;
     nextF.gatlingTimer = 0;
+    if (nextF._resetActionPose) nextF._resetActionPose();
     nextF.dotTimer = 0;
     nextF.dotTickAccum = 0;
     nextF.dotDps = 0;
@@ -1030,6 +1031,7 @@ class RoomSimulation {
 
     if (f.dashCooldown > 0) out.dashCd = round2(f.dashCooldown);
     if (f.dashTimer > 0) out.dashTimer = round2(f.dashTimer);
+    if (f.blockImpactTimer > 0) out.blockImp = 1;
     if (f.dodgeCooldown > 0) out.dodgeCd = round2(f.dodgeCooldown);
     if (f.dodgeWindow > 0) out.dodgeW = round2(f.dodgeWindow);
     if (f.slowTimer > 0) out.slow = round2(f.slowTimer);

@@ -51,6 +51,12 @@
       this.bufferedDashJump = false;
       this.bufferedDashDodge = false;
 
+      // dt-driven procedural combat pose state (works for ALL 17 fighters: PC, Mobile, AI, Bot, Online!)
+      this.actionPoseTime = 0;
+      this.actionPoseDur = 0.25;
+      this.actionPoseKind = '';
+      this.dashPoseTime = 0;
+
       // Dash & beam timers
       this.dashCooldown = 0;
       this.dashTimer = 0;
@@ -122,6 +128,10 @@
       this.bufferedDashSkillDir = 0;
       this.bufferedDashJump = false;
       this.bufferedDashDodge = false;
+      this.actionPoseTime = 0;
+      this.actionPoseDur = 0.25;
+      this.actionPoseKind = '';
+      this.dashPoseTime = 0;
 
       this.dashCooldown = 0;
       this.dashTimer = 0;
@@ -223,6 +233,10 @@
       this.facing = d;
       this.dashDir = d;
       this.dashTimer = dashCfg.DURATION;
+      this.dashPoseTime = 0;
+      this.actionPoseTime = 0;
+      this.actionPoseKind = 'dash';
+      this.actionPoseDur = dashCfg.DURATION;
       this.invulnTimer = dashCfg.IFRAMES;
       this.dashCooldown = dashCfg.COOLDOWN;
       this.dashAfterimageAccum = 0;
@@ -277,6 +291,11 @@
       this.vx = 0;
       const mappedAnim = (this.charDef && this.charDef.anims && this.charDef.anims[skillKey]) || def.anim;
       this.setAnim(mappedAnim, true);
+      const animMetaPose = this.sheetData.animations[mappedAnim] || this.sheetData.animations.idle;
+      const totalF = (skillKey === 'kick' && !this.sheetData.animations.kick) ? (def.frameCount || 5) : animMetaPose.frameCount;
+      this.actionPoseTime = 0;
+      this.actionPoseDur = Math.max(0.18, (totalF - 1) / Math.max(1, def.fps || 12));
+      this.actionPoseKind = skillKey;
 
       if (skillKey === 'punch') {
         this.jComboStage = 1;
@@ -451,6 +470,7 @@
       if (this.freezeTimer > 0) {
         if (this.flashTimer > 0) this.flashTimer = Math.max(0, this.flashTimer - dt);
         this.freezeTimer = Math.max(0, this.freezeTimer - dt);
+        this._resetActionPose();
         if (this.freezeTimer <= 0 && audio && audio.playTimeResume) {
           audio.playTimeResume();
         }
@@ -610,6 +630,8 @@
         const dashCfg = cfg.DASH;
         const speed = this.dashDistance / dashCfg.DURATION;
         this.dashTimer = Math.max(0, this.dashTimer - dt);
+        this.dashPoseTime += dt;
+        this.actionPoseTime += dt;
         this.x += this.dashDir * speed * dt;
         this.vy = 0;
         this._clampWalls();
@@ -626,6 +648,7 @@
           return;
         }
         // Dash ended on this tick: fall through immediately so buffered/live attack plays with ZERO lost frame!
+        this._resetActionPose();
         this.state = onGround ? 'idle' : 'jump';
         this.setAnim(onGround ? 'idle' : 'jump', false);
         if (this.bufferedDashDodge && !input.dodge) {
@@ -699,6 +722,7 @@
       }
 
       if (this.state === 'hurt') {
+        this._resetActionPose();
         this.stunTimer -= dt;
         this.vx *= onGround ? 0.86 : 0.96;
         if (this.stunTimer <= 0 && onGround) {
@@ -709,6 +733,8 @@
           this.frame = this.stunTimer > 0.16 ? 0 : 1;
         }
       } else if (this.state === 'skill') {
+        this.actionPoseTime += dt;
+        if (!this.actionPoseKind) this.actionPoseKind = this.activeSkill || 'punch';
         const def = this.getSkillDef(this.activeSkill);
         if (def.lungeFrames && def.lungeFrames.indexOf(this.frame) !== -1) {
           this.vx = this.facing * def.lungeSpeed;
@@ -760,6 +786,7 @@
           } else {
             this.state = onGround ? 'idle' : 'jump';
             this.activeSkill = null;
+            this._resetActionPose();
             this.bufferedTongue = false;
             this.bufferedKick = false;
             this.beamProgress = 0;
@@ -1561,10 +1588,13 @@
 
       if (this.hp <= 0) {
         this.state = 'ko';
+        this.activeSkill = null;
+        this._resetActionPose();
         this.vy = -520;
         this.vx = kbDir * Math.max(320, skillDef.kbX * 0.9);
         return { dodged: false, blocked: false, ko: true, damage: dmg };
       }
+      this._resetActionPose();
       return { dodged: false, blocked: false, ko: false, damage: dmg };
     }
 
@@ -1583,6 +1613,193 @@
       return fallback[Math.max(0, Math.min(fallback.length - 1, frameIdx))];
     }
 
+    _resetActionPose() {
+      this.actionPoseTime = 0;
+      this.actionPoseDur = 0.25;
+      this.actionPoseKind = '';
+      this.dashPoseTime = 0;
+    }
+
+    _getProceduralCombatPose() {
+      const cfg = root.MemePK.Config;
+      // Returns grounded transform offsets { offX, liftY, rot, sx, sy, kind, p }
+      if (this.dashTimer > 0) {
+        const dp = Math.max(0, Math.min(1, 1 - this.dashTimer / Math.max(0.01, cfg.DASH.DURATION)));
+        return { kind: 'dash', p: dp, offX: 8 * Math.sin(dp * Math.PI), liftY: 4, rot: 0.26, sx: 1.13, sy: 0.90 };
+      }
+      if (this.state === 'block') {
+        const imp = this.blockImpactTimer > 0 ? Math.min(1, this.blockImpactTimer / 0.22) : 0;
+        return { kind: 'block', p: imp, offX: -12 * imp, liftY: 0, rot: -0.09 - 0.08 * imp, sx: 1.07 + 0.04 * imp, sy: 0.92 - 0.03 * imp };
+      }
+      if (this.state === 'hurt') {
+        const hr = Math.max(0, Math.min(1, this.stunTimer / 0.3));
+        return { kind: 'hurt', p: hr, offX: -12 * hr, liftY: 0, rot: -0.22 * hr, sx: 0.95, sy: 1.04 };
+      }
+      if (this.state === 'skill' && this.activeSkill) {
+        const kind = this.activeSkill;
+        const dur = Math.max(0.16, this.actionPoseDur || 0.28);
+        const p = Math.max(0, Math.min(1, this.actionPoseTime / dur));
+        // 3-phase fighting-game curve: windup (0..0.24) -> active snap (0.24..0.62) -> recovery (0.62..1.0)
+        if (kind === 'punch') {
+          if (p < 0.24) {
+            const w = p / 0.24;
+            return { kind, p, offX: -10 * w, liftY: 0, rot: -0.11 * w, sx: 0.96, sy: 1.03 };
+          } else if (p < 0.62) {
+            const a = Math.sin(((p - 0.24) / 0.38) * Math.PI);
+            return { kind, p, offX: 24 * a, liftY: 0, rot: 0.17 * a, sx: 1.0 + 0.10 * a, sy: 1.0 - 0.06 * a };
+          } else {
+            const r = 1 - (p - 0.62) / 0.38;
+            return { kind, p, offX: 10 * r, liftY: 0, rot: 0.07 * r, sx: 1.0 + 0.03 * r, sy: 1.0 };
+          }
+        }
+        if (kind === 'kick') {
+          // Grounded pivot (liftY stays 0 at standing foot while body leans back & leg snaps forward!)
+          if (p < 0.22) {
+            const w = p / 0.22;
+            return { kind, p, offX: -6 * w, liftY: 0, rot: -0.06 * w, sx: 0.98, sy: 0.98 };
+          } else if (p < 0.68) {
+            const a = Math.sin(((p - 0.22) / 0.46) * Math.PI);
+            return { kind, p, offX: 18 * a, liftY: 0, rot: -0.22 * a, sx: 1.0 + 0.09 * a, sy: 1.0 - 0.04 * a };
+          } else {
+            const r = 1 - (p - 0.68) / 0.32;
+            return { kind, p, offX: 6 * r, liftY: 0, rot: -0.06 * r, sx: 1.0, sy: 1.0 };
+          }
+        }
+        if (kind === 'skill4') {
+          if (p < 0.30) {
+            const w = p / 0.30;
+            return { kind, p, offX: -10 * w, liftY: 0, rot: -0.10 * w, sx: 1.0 + 0.10 * w, sy: 1.0 - 0.10 * w };
+          } else if (p < 0.78) {
+            const a = Math.sin(((p - 0.30) / 0.48) * Math.PI);
+            const vib = Math.sin(this.actionPoseTime * 55) * 2.5 * a;
+            return { kind, p, offX: 18 * a + vib, liftY: 14 * a, rot: 0.14 * a, sx: 1.0 + 0.14 * a, sy: 1.0 + 0.06 * a };
+          } else {
+            const r = 1 - (p - 0.78) / 0.22;
+            return { kind, p, offX: 6 * r, liftY: 4 * r, rot: 0.05 * r, sx: 1.0 + 0.04 * r, sy: 1.0 };
+          }
+        }
+        // skill1 / skill2 / skill3
+        if (p < 0.24) {
+          const w = p / 0.24;
+          return { kind, p, offX: -12 * w, liftY: 0, rot: -0.13 * w, sx: 0.95, sy: 1.05 };
+        } else if (p < 0.68) {
+          const a = Math.sin(((p - 0.24) / 0.44) * Math.PI);
+          return { kind, p, offX: 26 * a, liftY: kind === 'skill3' ? 18 * a : 4 * a, rot: 0.19 * a, sx: 1.0 + 0.12 * a, sy: 1.0 - 0.07 * a };
+        } else {
+          const r = 1 - (p - 0.68) / 0.32;
+          return { kind, p, offX: 8 * r, liftY: 0, rot: 0.06 * r, sx: 1.0 + 0.02 * r, sy: 1.0 };
+        }
+      }
+      return null;
+    }
+
+    _drawProceduralActionFX(ctx, cp) {
+      if (!cp) return;
+      const col = this.accentColor || '#fde047';
+      const p = cp.p;
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.scale(this.facing, 1);
+
+      if (cp.kind === 'punch' && p >= 0.20 && p <= 0.68) {
+        const t = Math.sin(((p - 0.20) / 0.48) * Math.PI);
+        const reach = 42 + 64 * t;
+        const fy = -92;
+        ctx.globalAlpha = Math.max(0, 0.92 * t);
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(16, fy - 12); ctx.lineTo(reach - 10, fy - 6);
+        ctx.moveTo(12, fy + 10); ctx.lineTo(reach - 14, fy + 5);
+        ctx.stroke();
+        const grad = ctx.createLinearGradient(14, fy, reach, fy);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        grad.addColorStop(1, col);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 18 * t;
+        ctx.beginPath(); ctx.moveTo(18, fy); ctx.lineTo(reach, fy); ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(reach, fy, 15 + 5 * t, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (cp.kind === 'kick' && p >= 0.18 && p <= 0.72) {
+        const t = Math.sin(((p - 0.18) / 0.54) * Math.PI);
+        const reach = 46 + 76 * t;
+        const ky = -54 - 26 * t;
+        ctx.globalAlpha = Math.max(0, 0.92 * t);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 10 * t;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(10, -48, reach * 0.88, 0.35, -0.78, true);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4 * t;
+        ctx.beginPath();
+        ctx.arc(10, -48, reach * 0.88 + 4, 0.28, -0.72, true);
+        ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.ellipse(reach, ky, 18, 11, -0.32, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if ((cp.kind === 'skill1' || cp.kind === 'skill2' || cp.kind === 'skill3') && p >= 0.20 && p <= 0.74) {
+        const t = Math.sin(((p - 0.20) / 0.54) * Math.PI);
+        const r = cp.kind === 'skill1' ? 88 : (cp.kind === 'skill2' ? 104 : 116);
+        ctx.globalAlpha = Math.max(0, 0.78 * t);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 12 * t;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(22, -88, r * (0.75 + 0.25 * t), -1.15, 0.85);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4 * t;
+        ctx.beginPath();
+        ctx.arc(22, -88, r * (0.75 + 0.25 * t) + 5, -1.0, 0.70);
+        ctx.stroke();
+      } else if (cp.kind === 'skill4') {
+        const pulse = 0.5 + 0.5 * Math.sin(this.actionPoseTime * 28);
+        ctx.globalAlpha = 0.52 + 0.22 * pulse;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 6 + 3 * pulse;
+        ctx.beginPath();
+        ctx.ellipse(0, -4, 62 + 48 * p, 14 + 10 * p, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        const aura = ctx.createRadialGradient(0, -88, 12, 0, -88, 108 + 24 * pulse);
+        aura.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+        aura.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath(); ctx.arc(0, -88, 108 + 24 * pulse, 0, Math.PI * 2); ctx.fill();
+      } else if (cp.kind === 'dash') {
+        ctx.globalAlpha = 0.78;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-26, -112); ctx.lineTo(-92, -112);
+        ctx.moveTo(-20, -78);  ctx.lineTo(-108, -78);
+        ctx.moveTo(-28, -42);  ctx.lineTo(-82, -42);
+        ctx.stroke();
+      } else if (cp.kind === 'block') {
+        const imp = cp.p;
+        ctx.globalAlpha = 0.65 + 0.30 * imp;
+        ctx.strokeStyle = imp > 0.1 ? '#fde047' : '#38bdf8';
+        ctx.lineWidth = 7 + 5 * imp;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(14, -84, 58, -1.05, 1.05);
+        ctx.stroke();
+        ctx.fillStyle = imp > 0.1 ? 'rgba(253, 224, 71, 0.24)' : 'rgba(56, 189, 248, 0.16)';
+        ctx.beginPath();
+        ctx.arc(14, -84, 58, -1.05, 1.05);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
     draw(ctx, showDebug) {
       const cfg = root.MemePK.Config;
       const groundY = cfg.ARENA.GROUND_Y;
@@ -1599,6 +1816,7 @@
         animMeta = this.sheetData.animations[this.anim] || this.sheetData.animations.idle;
         fr = animMeta.frames[Math.min(this.frame, animMeta.frameCount - 1)];
       }
+      const cp = this._getProceduralCombatPose();
 
       const heightRatio = Math.max(0, Math.min(1, (groundY - this.y) / 360));
       const shadowScale = Math.max(0.38, 1 - heightRatio * 0.62);
@@ -1606,21 +1824,25 @@
       ctx.save();
       ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
       ctx.beginPath();
-      ctx.ellipse(this.x, groundY + 4, 46 * shadowScale, 10 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(this.x + (cp ? this.facing * cp.offX * 0.45 : 0), groundY + 4, 46 * shadowScale, 10 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = this.accentColor;
       ctx.globalAlpha = 0.45 * shadowScale;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(this.x, groundY + 4, 50 * shadowScale, 11 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(this.x + (cp ? this.facing * cp.offX * 0.45 : 0), groundY + 4, 50 * shadowScale, 11 * shadowScale, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
       ctx.save();
       ctx.translate(this.x, this.y);
       ctx.scale(this.facing, 1);
-      if (pose) {
+      if (cp) {
+        ctx.translate(cp.offX, -cp.liftY);
+        ctx.rotate(cp.rot);
+        ctx.scale(cp.sx, cp.sy);
+      } else if (pose) {
         ctx.translate(0, -pose.liftY);
         ctx.rotate(pose.rot);
         ctx.scale(pose.sx, pose.sy);
@@ -1652,6 +1874,8 @@
       }
       ctx.drawImage(this.sheetCanvas, fr.x, fr.y, fr.w, fr.h, -ox, -oy, dw, dh);
       ctx.restore();
+
+      this._drawProceduralActionFX(ctx, cp);
 
       if (this.state !== 'ko') {
         const tagY = this.y - 168;

@@ -358,6 +358,7 @@
       this.hero.titanTimer = 0;
       this.hero.gatlingShotsLeft = 0;
       this.hero.gatlingTimer = 0;
+      if (this.hero._resetActionPose) this.hero._resetActionPose();
       this.hero.dotTimer = 0;
       this.hero.dotTickAccum = 0;
       this.hero.dotDps = 0;

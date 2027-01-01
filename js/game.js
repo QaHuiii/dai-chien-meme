@@ -1430,12 +1430,29 @@
         f.targetY = s.y;
         f.targetVx = s.vx || 0;
         f.targetVy = s.vy || 0;
+        const prevState = f.state;
+        const prevSkill = f.activeSkill;
         f.facing = s.facing;
         f.state = s.state;
         f.activeSkill = s.activeSkill || null;
         f.anim = s.anim;
         f.frame = s.frame;
         f.frameTimer = s.frameTimer || 0;
+        if (f.state === 'skill' && f.activeSkill) {
+          if (prevState !== 'skill' || prevSkill !== f.activeSkill) {
+            const def = f.getSkillDef(f.activeSkill);
+            const meta = f.sheetData && f.sheetData.animations[f.anim];
+            const totalF = (f.activeSkill === 'kick' && !(f.sheetData && f.sheetData.animations.kick))
+              ? ((def && def.frameCount) || 5)
+              : ((meta && meta.frameCount) || 5);
+            f.actionPoseTime = 0;
+            f.actionPoseDur = Math.max(0.18, (totalF - 1) / Math.max(1, (def && def.fps) || 12));
+            f.actionPoseKind = f.activeSkill;
+          }
+        } else if (f.state !== 'skill' && f.dashTimer <= 0 && prevState === 'skill') {
+          if (f._resetActionPose) f._resetActionPose();
+        }
+        if (s.blockImp) f.blockImpactTimer = 0.18;
         f.hp = s.hp;
         f.displayHp = s.displayHp;
         f.energy = s.energy;
@@ -1821,6 +1838,7 @@
       nextF.titanTimer = 0;
       nextF.gatlingShotsLeft = 0;
       nextF.gatlingTimer = 0;
+      if (nextF._resetActionPose) nextF._resetActionPose();
       nextF.dotTimer = 0;
       nextF.dotTickAccum = 0;
       nextF.dotDps = 0;
@@ -2111,7 +2129,14 @@
           f.x = Math.abs(dx) < 0.8 ? f.targetX : (f.x + dx * alpha);
           f.y = Math.abs(dy) < 0.8 ? f.targetY : (f.y + dy * alpha);
 
-          // Advance idle/walk loop locally between 30Hz snapshots for smooth 60fps animation
+          // Advance idle/walk loops AND procedural combat pose timers locally at 60fps between 30Hz snapshots!
+          if (f.blockImpactTimer > 0) f.blockImpactTimer = Math.max(0, f.blockImpactTimer - dt);
+          if (f.state === 'skill' && f.activeSkill) {
+            f.actionPoseTime = (f.actionPoseTime || 0) + dt;
+          } else if (f.dashTimer > 0) {
+            f.dashTimer = Math.max(0, f.dashTimer - dt);
+            f.dashPoseTime = (f.dashPoseTime || 0) + dt;
+          }
           if ((f.state === 'idle' || f.state === 'walk') && f.sheetData && f.sheetData.animations[f.anim]) {
             const animMeta = f.sheetData.animations[f.anim];
             const fps = f.state === 'idle' ? 8 : 11;
