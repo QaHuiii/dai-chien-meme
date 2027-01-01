@@ -46,6 +46,10 @@
       this.jComboTimer = 0;
       this.bufferedTongue = false;
       this.bufferedKick = false;
+      this.bufferedDashSkill = null;
+      this.bufferedDashSkillDir = 0;
+      this.bufferedDashJump = false;
+      this.bufferedDashDodge = false;
 
       // Dash & beam timers
       this.dashCooldown = 0;
@@ -114,6 +118,10 @@
       this.jComboTimer = 0;
       this.bufferedTongue = false;
       this.bufferedKick = false;
+      this.bufferedDashSkill = null;
+      this.bufferedDashSkillDir = 0;
+      this.bufferedDashJump = false;
+      this.bufferedDashDodge = false;
 
       this.dashCooldown = 0;
       this.dashTimer = 0;
@@ -587,8 +595,18 @@
         this.jumpsRemaining = 2;
       }
 
-      // Active Blink Dash motion
+      // Active Blink Dash motion (buffer any skill/jump/dodge pressed mid-dash so attacks are NEVER dropped!)
       if (this.dashTimer > 0 && this.state !== 'ko') {
+        if (input.skill) {
+          this.bufferedDashSkill = input.skill;
+          this.bufferedDashSkillDir = input.skillDir || 0;
+        } else if (input.jCombo) {
+          this.bufferedDashSkill = 'punch';
+          this.bufferedDashSkillDir = input.skillDir || 0;
+        }
+        if (input.jumpPressed) this.bufferedDashJump = true;
+        if (input.dodge) this.bufferedDashDodge = true;
+
         const dashCfg = cfg.DASH;
         const speed = this.dashDistance / dashCfg.DURATION;
         this.dashTimer = Math.max(0, this.dashTimer - dt);
@@ -604,11 +622,25 @@
           vfx.spawnAfterimage(this.sheetCanvas, fr, this.x, this.y, this.facing, cfg.ARENA.SPRITE_SCALE, this.accentColor);
         }
 
-        if (this.dashTimer <= 0) {
-          this.state = onGround ? 'idle' : 'jump';
-          this.setAnim(onGround ? 'idle' : 'jump', false);
+        if (this.dashTimer > 0) {
+          return;
         }
-        return;
+        // Dash ended on this tick: fall through immediately so buffered/live attack plays with ZERO lost frame!
+        this.state = onGround ? 'idle' : 'jump';
+        this.setAnim(onGround ? 'idle' : 'jump', false);
+        if (this.bufferedDashDodge && !input.dodge) {
+          input = Object.assign({}, input, { dodge: true });
+        }
+        if (this.bufferedDashJump && !input.jumpPressed) {
+          input = Object.assign({}, input, { jumpPressed: true });
+        }
+        if (this.bufferedDashSkill && !input.skill) {
+          input = Object.assign({}, input, { skill: this.bufferedDashSkill, skillDir: this.bufferedDashSkillDir });
+        }
+        this.bufferedDashSkill = null;
+        this.bufferedDashSkillDir = 0;
+        this.bufferedDashJump = false;
+        this.bufferedDashDodge = false;
       }
 
       if (this.state === 'ko') {

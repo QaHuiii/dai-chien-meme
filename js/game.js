@@ -1665,7 +1665,7 @@
           this.ui.errorBox.style.display = 'block';
           this.ui.errorBox.textContent = 'Không tải được ảnh spritesheet: ' + def.folder + data.image;
         };
-        img.src = def.folder + data.image;
+        img.src = def.folder + data.image + (def.imgVersion ? ('?v=' + def.imgVersion) : '');
       });
     }
 
@@ -2709,6 +2709,14 @@
         if (this.vfx.drawSignStormFX) {
           this.vfx.drawSignStormFX(ctx, this.p1);
           this.vfx.drawSignStormFX(ctx, this.ai);
+        }
+        if (this.vfx.drawRageCouncilFX) {
+          this.vfx.drawRageCouncilFX(ctx, this.p1);
+          this.vfx.drawRageCouncilFX(ctx, this.ai);
+        }
+        if (this.vfx.drawDualButtonFX) {
+          this.vfx.drawDualButtonFX(ctx, this.p1);
+          this.vfx.drawDualButtonFX(ctx, this.ai);
         }
         this.vfx.drawTongueHookFX(ctx, this.p1);
         this.vfx.drawTongueHookFX(ctx, this.ai);

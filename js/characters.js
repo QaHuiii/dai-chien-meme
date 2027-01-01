@@ -1505,6 +1505,7 @@
     },
     {
       id: 'yaoming',
+      imgVersion: '8',
       name: 'Yao Ming',
       icon: '😂',
       role: '😂 Khinh Bỉ • Lăn Né • Úp Rổ Phá Khiên',
@@ -1555,6 +1556,7 @@
     },
     {
       id: 'twobutton',
+      imgVersion: '8',
       name: 'Siêu Nhân 2 Nút',
       icon: '😰',
       role: '🎲 Gacha 50/50 • Hồi Máu • Khóa Chiêu',
@@ -1605,6 +1607,7 @@
     },
     {
       id: 'okela',
+      imgVersion: '8',
       name: 'Mèo Okela',
       icon: '👍',
       role: '👑 Hóa Titan 1.55x • Bụng Siêu Giáp • Dislike',
@@ -1655,6 +1658,7 @@
     },
     {
       id: 'pinkgun',
+      imgVersion: '8',
       name: 'Mèo Súng Hồng',
       icon: '🔫',
       role: '🔫 John Wick Súng Nhựa • Mê Hoặc • Gatling',

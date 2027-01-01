@@ -805,6 +805,8 @@
       if (this.vfx.drawSoryeGeTonFX) this.vfx.drawSoryeGeTonFX(ctx, this.hero);
       if (this.vfx.drawGoalRainFX) this.vfx.drawGoalRainFX(ctx, this.hero);
       if (this.vfx.drawSignStormFX) this.vfx.drawSignStormFX(ctx, this.hero);
+      if (this.vfx.drawRageCouncilFX) this.vfx.drawRageCouncilFX(ctx, this.hero);
+      if (this.vfx.drawDualButtonFX) this.vfx.drawDualButtonFX(ctx, this.hero);
       this.vfx.drawTongueHookFX(ctx, this.hero);
       this.vfx.drawLizardSpamFX(ctx, this.hero);
       this.vfx.drawTimeStopOverlay(ctx, this.hero, this.dummy);

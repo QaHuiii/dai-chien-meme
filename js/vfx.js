@@ -3303,6 +3303,100 @@
         ctx.restore();
       }
     }
+
+    drawRageCouncilFX(ctx, fighter) {
+      if (!fighter || fighter.state !== 'skill' || fighter.activeSkill !== 'skill4') return;
+      const def = fighter.getSkillDef ? fighter.getSkillDef('skill4') : null;
+      if (!def || def.ultimateType !== 'ragecouncil') return;
+      const f = fighter.frame;
+      if (f < 1 || f > 4) return;
+      const groundY = window.MemePK.Config.ARENA.GROUND_Y;
+      const cx = fighter.skyDropX || fighter.x;
+      ctx.save();
+      const panels = [
+        { ox: -145, label: 'TROLL?', emoji: '🤡', bg: '#facc15', fg: '#111827', drop: f >= 2 },
+        { ox: 0,    label: 'HA HA!', emoji: '😂', bg: '#f8fafc', fg: '#0f172a', drop: f >= 2 },
+        { ox: 145,  label: 'FFFUUU', emoji: '😡', bg: '#ef4444', fg: '#fff',    drop: f >= 3 }
+      ];
+      for (let i = 0; i < panels.length; i++) {
+        const p = panels[i];
+        const px = cx + p.ox;
+        const dropT = p.drop ? Math.min(1, (f - 1) * 0.6) : 0.08;
+        const py = 120 + dropT * (groundY - 220);
+        // Pillar beam
+        const bg = ctx.createLinearGradient(px, 0, px, groundY);
+        bg.addColorStop(0, 'rgba(250, 204, 21, 0.08)');
+        bg.addColorStop(1, 'rgba(250, 204, 21, ' + (p.drop ? '0.45' : '0.18') + ')');
+        ctx.fillStyle = bg;
+        ctx.fillRect(px - 52, 0, 104, groundY);
+        // Comic stamp card
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate((i - 1) * 0.09 + Math.sin(this.time * 18 + i) * 0.05);
+        ctx.fillStyle = p.bg;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.roundRect(-54, -54, 108, 108, 14); ctx.fill(); ctx.stroke();
+        ctx.font = '900 44px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(p.emoji, 0, -10);
+        ctx.font = '900 18px "Segoe UI", sans-serif';
+        ctx.fillStyle = p.fg;
+        ctx.fillText(p.label, 0, 32);
+        ctx.restore();
+        if (p.drop) {
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.ellipse(px, groundY, 72, 16, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    drawDualButtonFX(ctx, fighter) {
+      if (!fighter || fighter.state !== 'skill' || fighter.activeSkill !== 'skill4') return;
+      const def = fighter.getSkillDef ? fighter.getSkillDef('skill4') : null;
+      if (!def || def.ultimateType !== 'dualbutton') return;
+      const f = fighter.frame;
+      if (f < 1 || f > 4) return;
+      const groundY = window.MemePK.Config.ARENA.GROUND_Y;
+      const cx = fighter.skyDropX || fighter.x;
+      const active = f >= 2;
+      ctx.save();
+      [
+        { ox: -105, col: '#22c55e', dark: '#14532d', lbl: 'XANH' },
+        { ox: 105,  col: '#ef4444', dark: '#7f1d1d', lbl: 'ĐỎ' }
+      ].forEach((b, i) => {
+        const bx = cx + b.ox;
+        // Giant lightning column
+        if (active) {
+          ctx.fillStyle = b.col;
+          ctx.globalAlpha = 0.28 + Math.sin(this.time * 40 + i) * 0.1;
+          ctx.fillRect(bx - 56, 0, 112, groundY);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.moveTo(bx - 10, 0);
+          ctx.lineTo(bx + 18, groundY * 0.35);
+          ctx.lineTo(bx - 16, groundY * 0.65);
+          ctx.lineTo(bx + 6, groundY);
+          ctx.stroke();
+        }
+        // Giant button cap
+        const by = active ? groundY - 58 : 180;
+        ctx.fillStyle = '#475569';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.ellipse(bx, by + 18, 66, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = b.col;
+        ctx.beginPath(); ctx.ellipse(bx, by, 56, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = '900 18px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fff';
+        ctx.fillText(b.lbl, bx, by);
+      });
+      ctx.restore();
+    }
   }
 
   window.MemePK.VFX = VFXSystem;
