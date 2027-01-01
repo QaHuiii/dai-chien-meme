@@ -2626,7 +2626,7 @@ kbd {
   touch-action: pan-x;
 }
 
-/* ---- LEFT THUMB: BLOCK + DYNAMIC FLOATING JOYSTICK ---- */
+/* ---- LEFT THUMB: DYNAMIC FLOATING JOYSTICK ---- */
 .mc-joy-zone {
   position: absolute;
   left: 0;
@@ -2636,13 +2636,6 @@ kbd {
   pointer-events: auto;
   touch-action: none;
   z-index: 12;
-}
-
-.mc-block-float {
-  position: absolute;
-  left: max(18px, env(safe-area-inset-left));
-  bottom: max(142px, calc(env(safe-area-inset-bottom) + 128px));
-  z-index: 16;
 }
 
 .mc-joystick {
@@ -2771,23 +2764,14 @@ kbd {
 }
 
 .mc-block-btn {
-  width: 68px;
-  height: 42px;
-  border-radius: 14px;
-  margin-left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  background: rgba(15, 28, 52, 0.68);
-  border: 2px solid rgba(125, 211, 252, 0.58);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  border-color: rgba(125, 211, 252, 0.82);
+  background: rgba(15, 36, 66, 0.78);
 }
 
 .mc-block-btn.pressed {
-  background: rgba(2, 132, 199, 0.65);
+  background: rgba(2, 132, 199, 0.72);
   border-color: #7dd3fc;
-  box-shadow: 0 0 18px rgba(56, 189, 248, 0.72);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.78);
 }
 
 .mc-btn-icon {
@@ -3619,12 +3603,6 @@ kbd {
 
 /* Short phones or iOS Safari with toolbar visible (<= 360px height) */
 @media (max-height: 360px) {
-  .mc-block-float {
-    left: max(12px, env(safe-area-inset-left));
-    bottom: max(116px, calc(env(safe-area-inset-bottom) + 106px));
-    transform: scale(0.88);
-    transform-origin: bottom left;
-  }
   .mc-joystick {
     width: 102px;
     height: 102px;
@@ -3676,11 +3654,6 @@ kbd {
 
 /* Very short viewport (iPhone Safari URL bar + tab bar open or aA zoom > 100%) */
 @media (max-height: 300px) {
-  .mc-block-float {
-    bottom: max(96px, calc(env(safe-area-inset-bottom) + 90px));
-    transform: scale(0.76);
-    transform-origin: bottom left;
-  }
   .mc-joystick {
     width: 90px;
     height: 90px;
@@ -3707,10 +3680,6 @@ kbd {
 
 /* Narrow landscape / zoomed viewport (<= 620px width) */
 @media (max-width: 620px) and (orientation: landscape) {
-  .mc-block-float {
-    transform: scale(0.82);
-    transform-origin: bottom left;
-  }
   .mc-right {
     transform: scale(0.74);
     transform-origin: bottom right;

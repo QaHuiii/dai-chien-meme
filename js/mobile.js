@@ -474,6 +474,16 @@
       }
     }
 
+    clearBlockHeld() {
+      if (!this.state.block && this.blockPointerIds.size === 0) return;
+      this.blockPointerIds.clear();
+      this.state.block = false;
+      if (this.ui.btnBlock) this.ui.btnBlock.classList.remove('pressed');
+      if (this.game && this.game.mode === 'online' && this.game.screen === 'playing' && this.game.phase === 'fighting') {
+        this.game._syncOnlineHeld(true);
+      }
+    }
+
     _bindEvents() {
       const firstInteract = (e) => {
         if (this.game && this.game.audio) this.game.audio.unlock();
@@ -624,27 +634,33 @@
         zone.addEventListener('lostpointercapture', endJoy);
       }
 
-      // ---- BLOCK BUTTON (Hold, independent pointerIds) ----
+      // ---- BLOCK BUTTON (Hold, exact original block behavior, independent pointerIds) ----
       const blockBtn = this.ui.btnBlock;
       if (blockBtn) {
-        blockBtn.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
+        const startBlock = (pointerId, e) => {
+          if (e) { e.preventDefault(); e.stopPropagation(); }
           if (this.game && this.game.audio) this.game.audio.unlock();
-          this.blockPointerIds.add(e.pointerId);
-          try { blockBtn.setPointerCapture(e.pointerId); } catch (_) {}
-          this.state.block = true;
-          blockBtn.classList.add('pressed');
-          this._haptic(8);
-          if (this.game && this.game.mode === 'online' && this.game.screen === 'playing' && this.game.phase === 'fighting') {
-            this.game._syncOnlineHeld(false);
+          if (this.game && (this.game.phase !== 'fighting' || this.game.paused)) return;
+          this.blockPointerIds.add(pointerId);
+          if (e && e.type === 'pointerdown') {
+            try { blockBtn.setPointerCapture(pointerId); } catch (_) {}
           }
-        });
+          if (!this.state.block) {
+            this.state.block = true;
+            blockBtn.classList.add('pressed');
+            this._haptic(8);
+            if (this.game && this.game.mode === 'online' && this.game.screen === 'playing' && this.game.phase === 'fighting') {
+              this.game._syncOnlineHeld(false);
+            }
+          }
+        };
         const endBlock = (e) => {
-          if (!this.blockPointerIds.has(e.pointerId)) return;
-          e.preventDefault();
-          this.blockPointerIds.delete(e.pointerId);
-          if (this.blockPointerIds.size === 0) {
+          const pid = e && typeof e.pointerId === 'number' ? e.pointerId : null;
+          if (pid !== null && !this.blockPointerIds.has(pid)) return;
+          if (e) e.preventDefault();
+          if (pid !== null) this.blockPointerIds.delete(pid);
+          else this.blockPointerIds.clear();
+          if (this.blockPointerIds.size === 0 && this.state.block) {
             this.state.block = false;
             blockBtn.classList.remove('pressed');
             if (this.game && this.game.mode === 'online' && this.game.screen === 'playing' && this.game.phase === 'fighting') {
@@ -652,8 +668,10 @@
             }
           }
         };
+        blockBtn.addEventListener('pointerdown', (e) => startBlock(e.pointerId, e));
         blockBtn.addEventListener('pointerup', endBlock);
         blockBtn.addEventListener('pointercancel', endBlock);
+        blockBtn.addEventListener('pointerleave', endBlock);
         blockBtn.addEventListener('lostpointercapture', endBlock);
       }
 

@@ -1858,6 +1858,9 @@
       if (this.vfx.spawnTagSwitchFX) this.vfx.spawnTagSwitchFX(nextF.x, nextF.y, nextF.accentColor);
       this.vfx.spawnFloatingText(nextF.x, nextF.y - 190, 'ĐỔI: ' + nextF.charDef.name.toUpperCase() + '!', nextF.accentColor, 1.15);
       if (this.audio.playTagSwitch) this.audio.playTagSwitch();
+      if (this.mobile && (!this.mode || this.mode !== 'online' || side === this.mySide)) {
+        this.mobile.clearBlockHeld();
+      }
       this._syncActiveDock();
       return true;
     }
@@ -2057,6 +2060,7 @@
 
       this.phase = 'round_over';
       this.phaseTimer = this.cfg.MATCH.ROUND_OVER_DURATION;
+      if (this.mobile) this.mobile.clearBlockHeld();
       this.crowdExcite = 1.0;
       this.audio.playKO();
       this._showBanner(reasonText, '#ff4d6d');

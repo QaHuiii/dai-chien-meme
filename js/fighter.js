@@ -1627,10 +1627,6 @@
         const dp = Math.max(0, Math.min(1, 1 - this.dashTimer / Math.max(0.01, cfg.DASH.DURATION)));
         return { kind: 'dash', p: dp, offX: 8 * Math.sin(dp * Math.PI), liftY: 4, rot: 0.26, sx: 1.13, sy: 0.90 };
       }
-      if (this.state === 'block') {
-        const imp = this.blockImpactTimer > 0 ? Math.min(1, this.blockImpactTimer / 0.22) : 0;
-        return { kind: 'block', p: imp, offX: -12 * imp, liftY: 0, rot: -0.09 - 0.08 * imp, sx: 1.07 + 0.04 * imp, sy: 0.92 - 0.03 * imp };
-      }
       if (this.state === 'hurt') {
         const hr = Math.max(0, Math.min(1, this.stunTimer / 0.3));
         return { kind: 'hurt', p: hr, offX: -12 * hr, liftY: 0, rot: -0.22 * hr, sx: 0.95, sy: 1.04 };
@@ -1781,20 +1777,6 @@
         ctx.moveTo(-20, -78);  ctx.lineTo(-108, -78);
         ctx.moveTo(-28, -42);  ctx.lineTo(-82, -42);
         ctx.stroke();
-      } else if (cp.kind === 'block') {
-        const imp = cp.p;
-        ctx.globalAlpha = 0.65 + 0.30 * imp;
-        ctx.strokeStyle = imp > 0.1 ? '#fde047' : '#38bdf8';
-        ctx.lineWidth = 7 + 5 * imp;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(14, -84, 58, -1.05, 1.05);
-        ctx.stroke();
-        ctx.fillStyle = imp > 0.1 ? 'rgba(253, 224, 71, 0.24)' : 'rgba(56, 189, 248, 0.16)';
-        ctx.beginPath();
-        ctx.arc(14, -84, 58, -1.05, 1.05);
-        ctx.closePath();
-        ctx.fill();
       }
 
       ctx.restore();

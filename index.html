@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/ui/icon_trophy.png" />
   <title>Đại Chiến Meme — PK Arena (Online &amp; AI)</title>
-  <link rel="stylesheet" href="css/game.css?v=6" />
+  <link rel="stylesheet" href="css/game.css?v=10" />
 </head>
 <body>
   <div class="page">
@@ -173,12 +173,8 @@
 
       <!-- Mobile Touch Controls (shown on touch / mobile landscape mode) -->
       <div class="mobile-controls" id="mobileControls" aria-label="Phím điều khiển cảm ứng">
-        <!-- Left Thumb: Block + Dynamic Floating Joystick Zone -->
+        <!-- Left Thumb: Dynamic Floating Joystick Zone -->
         <div class="mc-joy-zone" id="mcJoyZone" aria-label="Vùng chạm điều khiển joystick nổi"></div>
-        <button class="mc-btn mc-block-btn mc-block-float" id="mc_block" type="button" aria-label="Đỡ đòn">
-          <span class="mc-btn-icon">🛡️</span>
-          <span class="mc-btn-lbl">ĐỠ</span>
-        </button>
         <div class="mc-joystick floating" id="mcJoystick" role="group" aria-label="Cần gạt di chuyển, nhảy chéo, lướt, rơi nhanh">
           <div class="mc-joy-ring"></div>
           <span class="mc-joy-ind mc-ind-up" id="mcJoyUp">▲</span>
@@ -196,7 +192,7 @@
           </div>
         </div>
 
-        <!-- Right Thumb: Tag + Dodge Buttons + Arc Skill Cluster -->
+        <!-- Right Thumb: Tag -> Dodge -> Block + Arc Skill Cluster -->
         <div class="mc-right">
           <div class="mc-util-row">
             <button class="mc-btn mc-util-btn mc-tag-btn" id="mc_tag" type="button" aria-label="Đổi tướng">
@@ -210,6 +206,10 @@
               <span class="mc-cd-sweep"></span>
               <span class="mc-cd-text"></span>
               <span class="mc-mini-lbl">NÉ</span>
+            </button>
+            <button class="mc-btn mc-util-btn mc-block-btn" id="mc_block" type="button" aria-label="Đỡ đòn">
+              <span class="mc-icon">🛡️</span>
+              <span class="mc-mini-lbl">ĐỠ</span>
             </button>
           </div>
 
@@ -613,11 +613,11 @@
   <script src="js/maps.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/vfx.js?v=8"></script>
-  <script src="js/fighter.js?v=9"></script>
+  <script src="js/fighter.js?v=10"></script>
   <script src="js/ai.js?v=8"></script>
   <script src="js/net.js"></script>
   <script src="js/simulator.js?v=9"></script>
-  <script src="js/mobile.js?v=8"></script>
-  <script src="js/game.js?v=9"></script>
+  <script src="js/mobile.js?v=10"></script>
+  <script src="js/game.js?v=10"></script>
 </body>
 </html>
