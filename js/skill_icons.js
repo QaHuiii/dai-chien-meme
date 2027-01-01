@@ -507,6 +507,117 @@
         '<rect x="14" y="28" width="36" height="26" rx="4" fill="#ef4444" stroke="#fde047" stroke-width="2.6"/>' +
         '<text x="32" y="45" text-anchor="middle" fill="#fff" font-size="12" font-weight="900" font-family="Consolas,monospace">NGU!</text>'
       )
+    },
+    yaoming: {
+      punch: svg(
+        '<line x1="12" y1="52" x2="40" y2="24" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>' +
+        '<polygon points="44,10 47,19 56,19 49,24 52,33 44,28 36,33 39,24 32,19 41,19" fill="#facc15" stroke="' + O + '" stroke-width="2"/>'
+      ),
+      skill1: svg(
+        '<circle cx="26" cy="32" r="18" fill="#f8fafc" stroke="' + O + '" stroke-width="2.6"/>' +
+        '<path d="M18 30 Q26 42 34 30 Z" fill="' + O + '"/>' +
+        '<path d="M46 18 Q56 32 46 46" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M53 12 Q65 32 53 52" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>'
+      ),
+      skill2: svg(
+        '<circle cx="32" cy="32" r="22" fill="#0ea5e9" stroke="#bae6fd" stroke-width="3"/>' +
+        '<path d="M16 32 A16 16 0 1 1 48 32" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 3"/>' +
+        '<text x="32" y="37" text-anchor="middle" fill="#fde047" font-size="11" font-weight="900" font-family="Consolas,monospace">ROFL</text>'
+      ),
+      skill3: svg(
+        '<circle cx="32" cy="24" r="14" fill="#f97316" stroke="' + O + '" stroke-width="2.4"/>' +
+        '<path d="M18 24 H46 M32 10 V38" stroke="' + O + '" stroke-width="2"/>' +
+        '<ellipse cx="32" cy="40" rx="18" ry="5" fill="none" stroke="#ef4444" stroke-width="3.5"/>' +
+        '<path d="M18 41 L23 56 H41 L46 41" fill="none" stroke="#f8fafc" stroke-width="2.2"/>'
+      ),
+      skill4: svg(
+        '<rect x="8" y="14" width="48" height="36" rx="8" fill="#111827" stroke="#facc15" stroke-width="3"/>' +
+        '<circle cx="24" cy="28" r="5" fill="#fff"/><circle cx="40" cy="28" r="5" fill="#fff"/>' +
+        '<text x="32" y="45" text-anchor="middle" fill="#fde047" font-size="10" font-weight="900" font-family="Consolas,monospace">2010</text>'
+      )
+    },
+    twobutton: {
+      punch: svg(
+        '<path d="M14 48 Q28 18 48 16 Q42 36 24 52 Z" fill="#f8fafc" stroke="' + O + '" stroke-width="2.6"/>' +
+        '<circle cx="44" cy="34" r="5" fill="#38bdf8" stroke="' + O + '" stroke-width="1.6"/>'
+      ),
+      skill1: svg(
+        '<path d="M16 44 Q28 14 44 22 Q34 46 20 50 Z" fill="#e0f2fe" stroke="' + O + '" stroke-width="2.4"/>' +
+        '<rect x="40" y="10" width="8" height="22" rx="2" fill="#4ade80" stroke="' + O + '" stroke-width="1.6"/>' +
+        '<rect x="33" y="17" width="22" height="8" rx="2" fill="#4ade80" stroke="' + O + '" stroke-width="1.6"/>'
+      ),
+      skill2: svg(
+        '<rect x="8" y="20" width="48" height="30" rx="6" fill="#475569" stroke="' + O + '" stroke-width="2.6"/>' +
+        '<circle cx="22" cy="35" r="9" fill="#22c55e" stroke="' + O + '" stroke-width="2"/>' +
+        '<circle cx="42" cy="35" r="9" fill="#ef4444" stroke="' + O + '" stroke-width="2"/>' +
+        '<text x="32" y="16" text-anchor="middle" fill="#fde047" font-size="13" font-weight="900">?</text>'
+      ),
+      skill3: svg(
+        '<rect x="10" y="18" width="44" height="28" rx="5" fill="#64748b" stroke="#facc15" stroke-width="2.6"/>' +
+        '<circle cx="23" cy="32" r="7" fill="#22c55e" stroke="' + O + '" stroke-width="1.8"/>' +
+        '<circle cx="41" cy="32" r="7" fill="#ef4444" stroke="' + O + '" stroke-width="1.8"/>' +
+        '<path d="M16 54 L26 48 L36 56 L48 48" fill="none" stroke="#fde047" stroke-width="3"/>'
+      ),
+      skill4: svg(
+        '<rect x="6" y="16" width="52" height="34" rx="7" fill="#1e293b" stroke="#fde047" stroke-width="3"/>' +
+        '<circle cx="21" cy="33" r="11" fill="#22c55e" stroke="#fff" stroke-width="2"/>' +
+        '<circle cx="43" cy="33" r="11" fill="#ef4444" stroke="#fff" stroke-width="2"/>' +
+        '<path d="M35 6 L27 22 H34 L28 36" fill="none" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>'
+      )
+    },
+    okela: {
+      punch: svg(
+        '<circle cx="32" cy="38" r="15" fill="#f9a8d4" stroke="' + O + '" stroke-width="2.6"/>' +
+        '<circle cx="19" cy="22" r="6" fill="#f9a8d4" stroke="' + O + '" stroke-width="2"/>' +
+        '<circle cx="32" cy="17" r="6" fill="#f9a8d4" stroke="' + O + '" stroke-width="2"/>' +
+        '<circle cx="45" cy="22" r="6" fill="#f9a8d4" stroke="' + O + '" stroke-width="2"/>'
+      ),
+      skill1: svg(
+        '<circle cx="32" cy="32" r="22" fill="#f8fafc" stroke="#eab308" stroke-width="4"/>' +
+        '<path d="M16 32 Q32 48 48 32" fill="none" stroke="#94a3b8" stroke-width="3"/>' +
+        '<path d="M52 14 Q62 32 52 50" fill="none" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>'
+      ),
+      skill2: svg(
+        '<rect x="12" y="28" width="12" height="24" rx="3" fill="#eab308" stroke="' + O + '" stroke-width="2.2"/>' +
+        '<path d="M24 30 L32 12 Q38 12 37 24 H50 Q55 24 52 38 L48 50 H24 Z" fill="#facc15" stroke="' + O + '" stroke-width="2.4"/>'
+      ),
+      skill3: svg(
+        '<rect x="12" y="12" width="12" height="24" rx="3" fill="#b91c1c" stroke="' + O + '" stroke-width="2.2"/>' +
+        '<path d="M24 34 L32 52 Q38 52 37 40 H50 Q55 40 52 26 L48 14 H24 Z" fill="#ef4444" stroke="' + O + '" stroke-width="2.4"/>'
+      ),
+      skill4: svg(
+        '<polygon points="10,48 16,22 28,34 32,14 36,34 48,22 54,48" fill="#facc15" stroke="' + O + '" stroke-width="2.6"/>' +
+        '<text x="32" y="45" text-anchor="middle" fill="#18181b" font-size="10" font-weight="900" font-family="Consolas,monospace">1.55x</text>'
+      )
+    },
+    pinkgun: {
+      punch: svg(
+        '<rect x="10" y="18" width="38" height="16" rx="4" fill="#ec4899" stroke="' + O + '" stroke-width="2.5"/>' +
+        '<rect x="16" y="34" width="12" height="18" rx="3" fill="#db2777" stroke="' + O + '" stroke-width="2.5"/>' +
+        '<polygon points="52,16 55,22 61,22 56,26 58,32 52,28 46,32 48,26 43,22 49,22" fill="#fde047"/>'
+      ),
+      skill1: svg(
+        '<rect x="8" y="20" width="22" height="12" rx="3" fill="#ec4899" stroke="' + O + '" stroke-width="2.2"/>' +
+        '<rect x="10" y="32" width="9" height="16" rx="2" fill="#db2777" stroke="' + O + '" stroke-width="2"/>' +
+        '<rect x="30" y="16" width="26" height="18" rx="3" fill="#ef4444" stroke="#fde047" stroke-width="2"/>' +
+        '<text x="43" y="29" text-anchor="middle" fill="#fff" font-size="8" font-weight="900">BANG</text>'
+      ),
+      skill2: svg(
+        '<path d="M32 52 C10 38 8 16 22 14 C28 13 32 19 32 19 C32 19 36 13 42 14 C56 16 54 38 32 52 Z" fill="#f472b6" stroke="' + O + '" stroke-width="2.6"/>' +
+        '<circle cx="24" cy="24" r="3" fill="#fbcfe8"/>'
+      ),
+      skill3: svg(
+        '<circle cx="32" cy="32" r="22" fill="none" stroke="#f472b6" stroke-width="3.5" stroke-dasharray="10 6"/>' +
+        '<rect x="18" y="18" width="28" height="7" rx="3" fill="#fde047" stroke="' + O + '" stroke-width="1.6"/>' +
+        '<rect x="18" y="29" width="28" height="7" rx="3" fill="#f472b6" stroke="' + O + '" stroke-width="1.6"/>' +
+        '<rect x="18" y="40" width="28" height="7" rx="3" fill="#fde047" stroke="' + O + '" stroke-width="1.6"/>'
+      ),
+      skill4: svg(
+        '<rect x="8" y="18" width="34" height="28" rx="5" fill="#db2777" stroke="#fde047" stroke-width="2.6"/>' +
+        '<line x1="42" y1="22" x2="58" y2="18" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>' +
+        '<line x1="42" y1="32" x2="60" y2="32" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>' +
+        '<line x1="42" y1="42" x2="58" y2="46" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>'
+      )
     }
   };
 

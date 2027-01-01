@@ -1502,6 +1502,206 @@
           color: '#f43f5e'
         }
       }
+    },
+    {
+      id: 'yaoming',
+      name: 'Yao Ming',
+      icon: '😂',
+      role: '😂 Khinh Bỉ • Lăn Né • Úp Rổ Phá Khiên',
+      bio: 'Huyền thoại Rage Comic 2010 — cười khinh bỉ cướp Nộ, lăn sàn ROFL xuyên người vô địch né đòn, Úp Rổ huyền thoại phá khiên & triệu hồi Hội Đồng Trollface 2010!',
+      rangeLabel: 'Đẩy Lùi • Phá Khiên',
+      powerScore: 86,
+      folder: 'assets/characters/yaoming/',
+      getSheet: function () { return root.YAOMING_SPRITESHEET; },
+      accent: '#facc15',
+      rivalAccent: '#38bdf8',
+      beamRgb: ['250, 204, 21', '254, 240, 138'],
+      rivalBeamRgb: ['56, 189, 248', '186, 230, 253'],
+      skill2Color: '#38bdf8',
+      skill3Color: '#f97316',
+      stats: { maxHp: 1020, moveSpeed: 410, jumpVel: 760, doubleJumpVel: 815, dashDistance: 255 },
+      anims: { punch: 'punch', skill1: 'skill1', skill2: 'skill2', skill3: 'skill3', skill4: 'skill4' },
+      labels: {
+        punch: '😂 Búng Tay',
+        skill1: '🤣 Cười Khinh Bỉ',
+        jCombo: '😂 Búng + Đá Phủi',
+        jPrimed: '🦵 Đá Phủi!',
+        skill2: '🌀 Lăn Sàn ROFL',
+        skill3: '🏀 Úp Rổ Huyền Thoại',
+        skill4: '🤡 Hội Đồng Rage 2010'
+      },
+      icons: { punch: '😂', skill1: '🤣', skill2: '🌀', skill3: '🏀', skill4: '🤡' },
+      kickPoses: [
+        { anim: 'walk', frame: 0, rot: -0.08, liftY: 2,  sx: 1.00, sy: 0.96 },
+        { anim: 'jump', frame: 0, rot: -0.20, liftY: 14, sx: 0.98, sy: 1.03 },
+        { anim: 'walk', frame: 2, rot: -0.34, liftY: 22, sx: 1.08, sy: 0.95 },
+        { anim: 'walk', frame: 2, rot: -0.38, liftY: 18, sx: 1.08, sy: 0.94 },
+        { anim: 'walk', frame: 3, rot: -0.10, liftY: 4,  sx: 1.00, sy: 1.00 }
+      ],
+      skillList: [
+        { key: 'J', skillKey: 'punch', anim: 'punch', name: '😂 Búng Tay / 🦵 Đá Phủi', range: '192px', desc: 'J lần 1 búng tay khinh bỉ, bấm J lần 2 tung cú đá phủi kiểu Rage Comic!' },
+        { key: 'K', skillKey: 'skill1', anim: 'skill1', name: '🤣 Cười Khinh Bỉ', range: '330px + Hút Nộ', desc: 'Sóng âm cười khinh đẩy lùi cực xa & hút thẳng 20 Nộ của đối thủ!' },
+        { key: 'U', skillKey: 'skill2', anim: 'skill2', name: '🌀 Lăn Sàn ROFL', range: 'Xuyên + Né', desc: 'Lăn cười xuyên qua người địch với khung bất tử ngắn né sạch chiêu! (20 Nộ).' },
+        { key: 'I', skillKey: 'skill3', anim: 'skill3', name: '🏀 Úp Rổ Huyền Thoại', range: 'Phá khiên', desc: 'Bật cao úp rổ sấm sét phá tan nút Đỡ (guardBreak) & hất tung! (35 Nộ).' },
+        { key: 'O', skillKey: 'skill4', anim: 'skill4', name: '🤡 Hội Đồng Rage Comic 2010', range: 'Toàn sân', desc: 'Triệu hồi Trollface, Yao Ming & FFFUUU giáng 3 đợt bão meme! (75 Nộ).' }
+      ],
+      skillOverrides: {
+        punch: { damage: 30, cooldown: 0.30, hitbox: { xMin: 25, xMax: 172, yTop: 155, yBottom: 38 }, floatingWord: 'HA HA!' },
+        skill1: { fps: 14, damage: 72, cooldown: 2.2, energyDrain: 20, kbX: 390, hitbox: { xMin: 35, xMax: 330, yTop: 170, yBottom: 20 }, floatingWord: 'CƯỚP NỘ! 😂', color: '#facc15' },
+        skill2: { fps: 13, damage: 114, cost: 20, cooldown: 2.9, passThrough: true, selfInvuln: 0.28, lungeFrames: [1, 2, 3], lungeSpeed: 520, activeFrames: [1, 2, 3], multiHit: false, hitbox: { xMin: -20, xMax: 165, yTop: 150, yBottom: 15 }, floatingWord: 'ROFL!! 🌀', color: '#38bdf8' },
+        skill3: { fps: 11, damage: 158, cost: 35, cooldown: 4.0, guardBreak: true, airLift: -430, lungeFrames: [1, 2], lungeSpeed: 320, activeFrames: [3, 4], kbX: 290, kbY: 460, hitbox: { xMin: -30, xMax: 215, yTop: 170, yBottom: -10 }, floatingWord: 'ÚP RỔ!! 🏀', color: '#f97316' },
+        skill4: { ultimateType: 'ragecouncil', fps: 7.0, damage: 92, cost: 75, cooldown: 9.0, activeFrames: [2, 3, 4], multiHit: true, aoeRadius: 270, kbX: 340, kbY: 420, stun: 0.65, shake: 20, color: '#facc15' }
+      }
+    },
+    {
+      id: 'twobutton',
+      name: 'Siêu Nhân 2 Nút',
+      icon: '😰',
+      role: '🎲 Gacha 50/50 • Hồi Máu • Khóa Chiêu',
+      bio: 'Siêu nhân áp lực chọn nút đỏ hay xanh — lau mồ hôi hồi máu & làm chậm, bấm gacha 50/50 (Xanh buff + khiên / Đỏ sét nổ siêu to), stress đập hộp Khóa Chiêu & ultimate BẤM CẢ HAI NÚT!!',
+      rangeLabel: 'Tầm Xa • Khóa Chiêu',
+      powerScore: 85,
+      folder: 'assets/characters/twobutton/',
+      getSheet: function () { return root.TWOBUTTON_SPRITESHEET; },
+      accent: '#ef4444',
+      rivalAccent: '#22c55e',
+      beamRgb: ['239, 68, 68', '252, 165, 165'],
+      rivalBeamRgb: ['34, 197, 94', '134, 239, 172'],
+      skill2Color: '#22c55e',
+      skill3Color: '#ef4444',
+      stats: { maxHp: 1040, moveSpeed: 395, jumpVel: 755, doubleJumpVel: 805, dashDistance: 250 },
+      anims: { punch: 'punch', skill1: 'skill1', skill2: 'skill2', skill3: 'skill3', skill4: 'skill4' },
+      labels: {
+        punch: '😰 Quất Khăn',
+        skill1: '💦 Khăn Mồ Hôi',
+        jCombo: '😰 Khăn + Đá Cuống',
+        jPrimed: '🦵 Đá Cuống!',
+        skill2: '🎲 Gacha 50/50',
+        skill3: '🎛️ Stress Đập Hộp',
+        skill4: '⚡ BẤM CẢ HAI NÚT!!'
+      },
+      icons: { punch: '😰', skill1: '💦', skill2: '🎲', skill3: '🎛️', skill4: '⚡' },
+      kickPoses: [
+        { anim: 'walk', frame: 0, rot: -0.10, liftY: 2,  sx: 1.00, sy: 0.96 },
+        { anim: 'jump', frame: 0, rot: -0.22, liftY: 12, sx: 0.98, sy: 1.03 },
+        { anim: 'walk', frame: 2, rot: -0.35, liftY: 18, sx: 1.06, sy: 0.96 },
+        { anim: 'walk', frame: 2, rot: -0.40, liftY: 16, sx: 1.08, sy: 0.94 },
+        { anim: 'walk', frame: 3, rot: -0.12, liftY: 4,  sx: 1.00, sy: 1.00 }
+      ],
+      skillList: [
+        { key: 'J', skillKey: 'punch', anim: 'punch', name: '😰 Quất Khăn / 🦵 Đá Cuống', range: '192px', desc: 'J lần 1 quất khăn lau mồ hôi, bấm J lần 2 tung cú đá hoảng loạn!' },
+        { key: 'K', skillKey: 'skill1', anim: 'skill1', name: '💦 Khăn Mồ Hôi Thần Thánh', range: '295px + Hồi máu', desc: 'Vẩy mồ hôi làm chậm địch 2.6s và tự hồi +45 HP!' },
+        { key: 'U', skillKey: 'skill2', anim: 'skill2', name: '🎲 Gacha 50/50 Xanh / Đỏ', range: 'Tầm xa', desc: '50% Nút Xanh (khiên + tăng tốc + tia xanh), 50% Nút Đỏ (sét nổ 148 dmg, tự giật -12 HP)! (20 Nộ).' },
+        { key: 'I', skillKey: 'skill3', anim: 'skill3', name: '🎛️ Stress Đập Hộp', range: 'Phá khiên + Khóa chiêu', desc: 'Vung hộp nút đập nát đỡ đòn (guardBreak) & Khóa Chiêu địch 2.2s! (35 Nộ).' },
+        { key: 'O', skillKey: 'skill4', anim: 'skill4', name: '⚡ BẤM CẢ HAI NÚT!!', range: 'Toàn sân', desc: 'Đập cả hai tay lên 2 nút: triệu hồi nút Đỏ & Xanh khổng lồ giáng sấm 3 đợt! (75 Nộ).' }
+      ],
+      skillOverrides: {
+        punch: { damage: 29, cooldown: 0.30, hitbox: { xMin: 24, xMax: 170, yTop: 155, yBottom: 38 } },
+        skill1: { fps: 13, damage: 66, cooldown: 3.0, selfHeal: 45, slowDuration: 2.6, hitbox: { xMin: 30, xMax: 295, yTop: 165, yBottom: 20 }, floatingWord: 'MỒ HÔI! 💦', color: '#38bdf8' },
+        skill2: { fps: 11, damage: 118, cost: 20, cooldown: 2.8, gacha5050: true, activeFrames: [2, 3], multiHit: false, hitbox: { xMin: 35, xMax: 380, yTop: 175, yBottom: 10 }, color: '#22c55e' },
+        skill3: { fps: 10.5, damage: 146, cost: 35, cooldown: 4.2, guardBreak: true, silenceDuration: 2.2, lungeFrames: [1, 2], lungeSpeed: 290, activeFrames: [3, 4], hitbox: { xMin: -25, xMax: 215, yTop: 165, yBottom: 0 }, floatingWord: 'KHÓA CHIÊU! 🔇', color: '#ef4444' },
+        skill4: { ultimateType: 'dualbutton', fps: 7.0, damage: 94, cost: 75, cooldown: 9.0, activeFrames: [2, 3, 4], multiHit: true, aoeRadius: 270, kbX: 350, kbY: 430, stun: 0.68, shake: 22, color: '#ef4444' }
+      }
+    },
+    {
+      id: 'okela',
+      name: 'Mèo Okela',
+      icon: '👍',
+      role: '👑 Hóa Titan 1.55x • Bụng Siêu Giáp • Dislike',
+      bio: 'Chú mèo béo lông mày cau có — bụng mỡ bật Siêu Giáp húc văng, ném icon LIKE vàng nảy sàn, lật ngón cái DISLIKE +35% sát thương & CHIÊU CUỐI HÓA THẦN TITAN 1.55x trong 5 giây!',
+      rangeLabel: 'Tanker • Titan 5s',
+      powerScore: 87,
+      folder: 'assets/characters/okela/',
+      getSheet: function () { return root.OKELA_SPRITESHEET; },
+      accent: '#eab308',
+      rivalAccent: '#a855f7',
+      beamRgb: ['234, 179, 8', '254, 240, 138'],
+      rivalBeamRgb: ['168, 85, 247', '216, 180, 254'],
+      skill2Color: '#facc15',
+      skill3Color: '#ef4444',
+      stats: { maxHp: 1060, moveSpeed: 380, jumpVel: 735, doubleJumpVel: 785, dashDistance: 240 },
+      anims: { punch: 'punch', skill1: 'skill1', skill2: 'skill2', skill3: 'skill3', skill4: 'skill4' },
+      labels: {
+        punch: '🐾 Vả Béo',
+        skill1: '🛡️ Phản Bụng Mỡ',
+        jCombo: '🐾 Vả + Đá Mèo',
+        jPrimed: '🦵 Đá Mèo!',
+        skill2: '👍 Ném Icon LIKE',
+        skill3: '👎 Phán Quyết DISLIKE',
+        skill4: '👑 HÓA THẦN TITAN'
+      },
+      icons: { punch: '🐾', skill1: '🛡️', skill2: '👍', skill3: '👎', skill4: '👑' },
+      kickPoses: [
+        { anim: 'walk', frame: 0, rot: -0.08, liftY: 2,  sx: 1.04, sy: 0.96 },
+        { anim: 'jump', frame: 0, rot: -0.18, liftY: 12, sx: 1.02, sy: 1.00 },
+        { anim: 'walk', frame: 2, rot: -0.32, liftY: 16, sx: 1.10, sy: 0.95 },
+        { anim: 'walk', frame: 2, rot: -0.36, liftY: 14, sx: 1.10, sy: 0.94 },
+        { anim: 'walk', frame: 3, rot: -0.10, liftY: 4,  sx: 1.02, sy: 1.00 }
+      ],
+      skillList: [
+        { key: 'J', skillKey: 'punch', anim: 'punch', name: '🐾 Vả Béo / 🦵 Đá Mèo', range: '188px', desc: 'J lần 1 vả bàn chân béo, bấm J lần 2 tung cú đá mèo chân hồng cực láo!' },
+        { key: 'K', skillKey: 'skill1', anim: 'skill1', name: '🛡️ Phản Bụng Mỡ', range: '215px + Siêu Giáp', desc: 'Ưỡn bụng mỡ bật Siêu Giáp húc văng đối thủ cực xa!' },
+        { key: 'U', skillKey: 'skill2', anim: 'skill2', name: '👍 Ném Icon LIKE', range: 'Nảy 2 nhịp', desc: 'Ném LIKE vàng bay nảy sàn 2 nhịp gây sát thương & cộng +14 Nộ! (20 Nộ).' },
+        { key: 'I', skillKey: 'skill3', anim: 'skill3', name: '👎 Phán Quyết DISLIKE', range: 'Phá khiên +35%', desc: 'Lật ngón cái đỏ phá khiên (guardBreak) & làm địch nhận +35% sát thương 4s! (35 Nộ).' },
+        { key: 'O', skillKey: 'skill4', anim: 'skill4', name: '👑 HÓA THẦN MÈO KHỔNG LỒ', range: 'Titan 5.0s', desc: 'Phóng to 1.55x trong 5s: +160 Khiên, Siêu Giáp, +40% sát thương & +35% tầm đánh mọi chiêu! (75 Nộ).' }
+      ],
+      skillOverrides: {
+        punch: { damage: 30, cooldown: 0.30, hitbox: { xMin: 24, xMax: 168, yTop: 152, yBottom: 38 } },
+        skill1: { fps: 12, damage: 82, cooldown: 2.6, superArmor: true, lungeFrames: [1, 2], lungeSpeed: 280, kbX: 430, kbY: 160, hitbox: { xMin: 15, xMax: 215, yTop: 160, yBottom: 25 }, floatingWord: 'BỤNG MỠ! 🛡️', color: '#facc15' },
+        skill2: { type: 'projectile', projectileKind: 'like', spawnFrame: 2, projSpeed: 640, projW: 48, projH: 48, projGravity: 980, projBounces: 2, fps: 12, damage: 108, cost: 20, cooldown: 2.6, energyGain: 14, kbX: 280, kbY: 150, floatingWord: 'LIKE!! 👍', color: '#facc15' },
+        skill3: { fps: 10.5, damage: 138, cost: 35, cooldown: 4.2, guardBreak: true, weakenDuration: 4.0, weakenMult: 1.35, activeFrames: [3, 4], hitbox: { xMin: -20, xMax: 235, yTop: 170, yBottom: 10 }, floatingWord: 'DISLIKE! +35% 👎', color: '#ef4444' },
+        skill4: { ultimateType: 'titan', fps: 9.0, damage: 115, cost: 75, cooldown: 9.0, activeFrames: [2, 3], hitbox: { xMin: -80, xMax: 240, yTop: 220, yBottom: 0 }, kbX: 420, kbY: 320, stun: 0.48, shake: 18, color: '#facc15' }
+      }
+    },
+    {
+      id: 'pinkgun',
+      name: 'Mèo Súng Hồng',
+      icon: '🔫',
+      role: '🔫 John Wick Súng Nhựa • Mê Hoặc • Gatling',
+      bio: 'Mèo lè lưỡi cầm súng nhựa hồng — troll bắn cờ "PẰNG!" tăng tốc & lùi né, đạn Trái Tim đảo ngược phím, lộn nhào John Wick 3 viên trên không & CHIÊU CUỐI SÚNG MÁY 6 NÒNG HỒNG xả 8 tia đạn quét ngang sàn!',
+      rangeLabel: 'Tầm Xa • Mê Hoặc',
+      powerScore: 86,
+      folder: 'assets/characters/pinkgun/',
+      getSheet: function () { return root.PINKGUN_SPRITESHEET; },
+      accent: '#ec4899',
+      rivalAccent: '#22d3ee',
+      beamRgb: ['236, 72, 153', '249, 168, 212'],
+      rivalBeamRgb: ['34, 211, 238', '165, 243, 252'],
+      skill2Color: '#f472b6',
+      skill3Color: '#facc15',
+      stats: { maxHp: 980, moveSpeed: 435, jumpVel: 785, doubleJumpVel: 835, dashDistance: 265 },
+      anims: { punch: 'punch', skill1: 'skill1', skill2: 'skill2', skill3: 'skill3', skill4: 'skill4' },
+      labels: {
+        punch: '🔫 Đập Súng',
+        skill1: '🚩 Bắn Cờ PẰNG!',
+        jCombo: '🔫 Súng + Đá Láo',
+        jPrimed: '🦵 Đá Láo!',
+        skill2: '💖 Đạn Trái Tim',
+        skill3: '🤸 Lộn John Wick',
+        skill4: '🔥 SÚNG MÁY 6 NÒNG!!'
+      },
+      icons: { punch: '🔫', skill1: '🚩', skill2: '💖', skill3: '🤸', skill4: '🔥' },
+      kickPoses: [
+        { anim: 'walk', frame: 0, rot: -0.10, liftY: 2,  sx: 1.00, sy: 0.96 },
+        { anim: 'jump', frame: 0, rot: -0.22, liftY: 14, sx: 0.98, sy: 1.03 },
+        { anim: 'walk', frame: 2, rot: -0.36, liftY: 20, sx: 1.08, sy: 0.95 },
+        { anim: 'walk', frame: 2, rot: -0.40, liftY: 18, sx: 1.08, sy: 0.94 },
+        { anim: 'walk', frame: 3, rot: -0.12, liftY: 4,  sx: 1.00, sy: 1.00 }
+      ],
+      skillList: [
+        { key: 'J', skillKey: 'punch', anim: 'punch', name: '🔫 Đập Súng & Đá Láo', range: '190px', desc: 'J lần 1 quật súng nhựa hồng, bấm J lần 2 tung cú đá láo lè lưỡi!' },
+        { key: 'K', skillKey: 'skill1', anim: 'skill1', name: '🚩 Bắn Cờ "PẰNG!"', range: '295px + Lùi + Tốc', desc: 'Bắn lá cờ đỏ "PẰNG!" làm đối thủ choáng, tự bật lùi & tăng +35% tốc chạy 2.5s!' },
+        { key: 'U', skillKey: 'skill2', anim: 'skill2', name: '💖 Đạn Trái Tim Mê Hoặc', range: 'Tầm xa + Ngược phím', desc: 'Bắn trái tim hồng làm đối thủ Mê Hoặc đảo ngược phím di chuyển 2.2s! (20 Nộ).' },
+        { key: 'I', skillKey: 'skill3', anim: 'skill3', name: '🤸 Lộn Nhào John Wick 3 Viên', range: '3 viên + Bất tử', desc: 'Lộn ngược trên không né đòn ngắn (invuln 0.30s) và xả 3 viên đạn nhựa hồng! (35 Nộ).' },
+        { key: 'O', skillKey: 'skill4', anim: 'skill4', name: '🔥 SÚNG MÁY 6 NÒNG HỒNG!!', range: '8 tia quét toàn sân', desc: 'Rút Gatling 6 nòng xả liên hoàn 8 tia đạn hồng-vàng đẩy đối thủ văng hết sàn! (75 Nộ).' }
+      ],
+      skillOverrides: {
+        punch: { damage: 29, cooldown: 0.30, hitbox: { xMin: 24, xMax: 170, yTop: 152, yBottom: 38 } },
+        skill1: { fps: 13, damage: 68, cooldown: 3.4, retreatFrames: [1, 2], retreatSpeed: 360, speedBuffDuration: 2.5, stun: 0.42, hitbox: { xMin: 25, xMax: 295, yTop: 165, yBottom: 20 }, floatingWord: 'PẰNG!! 🚩', color: '#ef4444' },
+        skill2: { type: 'projectile', projectileKind: 'heart', spawnFrame: 2, projSpeed: 700, projW: 48, projH: 48, fps: 12, damage: 98, cost: 20, cooldown: 5.2, confuseDuration: 2.2, kbX: 220, kbY: 120, floatingWord: 'MÊ HOẶC! 💖', color: '#ec4899' },
+        skill3: { fps: 11, damage: 54, cost: 35, cooldown: 7.2, selfInvuln: 0.30, multiShot3: true, retreatFrames: [1, 2], retreatSpeed: 280, airLift: -320, activeFrames: [], kbX: 190, kbY: 100, floatingWord: 'PEW! 🔫', color: '#f472b6' },
+        skill4: { ultimateType: 'gatling8', fps: 7.0, damage: 38, cost: 75, cooldown: 11.5, activeFrames: [], kbX: 240, kbY: 110, stun: 0.25, shake: 8, color: '#ec4899' }
+      }
     }
   ];
 

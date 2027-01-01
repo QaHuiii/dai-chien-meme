@@ -25,6 +25,10 @@ globalThis.BELUGA_SPRITESHEET = loadSpritesheetJson('beluga');
 globalThis.YASUO_SPRITESHEET = loadSpritesheetJson('yasuo');
 globalThis.REDFAN_SPRITESHEET = loadSpritesheetJson('redfan');
 globalThis.BLUEBIRD_SPRITESHEET = loadSpritesheetJson('bluebird');
+globalThis.YAOMING_SPRITESHEET = loadSpritesheetJson('yaoming');
+globalThis.TWOBUTTON_SPRITESHEET = loadSpritesheetJson('twobutton');
+globalThis.OKELA_SPRITESHEET = loadSpritesheetJson('okela');
+globalThis.PINKGUN_SPRITESHEET = loadSpritesheetJson('pinkgun');
 
 const Config = require('../js/config.js');
 const Characters = require('../js/characters.js');
@@ -547,6 +551,9 @@ class RoomSimulation {
     nextF.weakenMult = 1.0;
     nextF.shieldHp = 0;
     nextF.shieldTimer = 0;
+    nextF.titanTimer = 0;
+    nextF.gatlingShotsLeft = 0;
+    nextF.gatlingTimer = 0;
     nextF.dotTimer = 0;
     nextF.dotTickAccum = 0;
     nextF.dotDps = 0;
@@ -743,9 +750,15 @@ class RoomSimulation {
         }
         if (res.dodged) continue;
 
-        if (p.kind === 'bullet') {
+        if (p.kind === 'bullet' || p.kind === 'pinkbullet' || p.kind === 'gatlingbullet') {
           this.vfx.spawnBulletImpact(p.x, p.y);
           this.audio.playBulletHit();
+        } else if (p.kind === 'heart') {
+          this.vfx.spawnHitSpark(p.x, p.y, true, '#f472b6');
+          this.audio.playHit(false);
+        } else if (p.kind === 'like') {
+          this.vfx.spawnHitSpark(p.x, p.y, true, '#facc15');
+          this.audio.playDumbbellHit();
         } else if (p.kind === 'dumbbell') {
           this.vfx.spawnDumbbellImpact(p.x, p.y);
           this.audio.playDumbbellHit();
@@ -1029,6 +1042,7 @@ class RoomSimulation {
     if (f.deathMarkTimer > 0) out.deathMark = round2(f.deathMarkTimer);
     if (f.weakenTimer > 0) out.weaken = round2(f.weakenTimer);
     if (f.shieldHp > 0) out.shield = Math.ceil(f.shieldHp);
+    if (f.titanTimer > 0) out.titan = round2(f.titanTimer);
     if (f.dotTimer > 0) out.dot = round2(f.dotTimer);
     if (f.comboCount > 0) out.combo = f.comboCount;
     if (f.comboTimer > 0) out.comboT = round2(f.comboTimer);

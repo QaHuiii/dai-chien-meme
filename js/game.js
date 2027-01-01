@@ -1460,6 +1460,7 @@
         f.weakenTimer = s.weaken || 0;
         f.weakenMult = (s.weaken || 0) > 0 ? 1.35 : 1.0;
         f.shieldHp = s.shield || 0;
+        f.titanTimer = s.titan || 0;
         f.dotTimer = s.dot || 0;
         f.comboCount = s.combo || 0;
         f.comboTimer = s.comboT || 0;
@@ -1817,6 +1818,9 @@
       nextF.weakenMult = 1.0;
       nextF.shieldHp = 0;
       nextF.shieldTimer = 0;
+      nextF.titanTimer = 0;
+      nextF.gatlingShotsLeft = 0;
+      nextF.gatlingTimer = 0;
       nextF.dotTimer = 0;
       nextF.dotTickAccum = 0;
       nextF.dotDps = 0;
@@ -2523,9 +2527,15 @@
           }
           if (res.dodged) continue;
 
-          if (p.kind === 'bullet') {
+          if (p.kind === 'bullet' || p.kind === 'pinkbullet' || p.kind === 'gatlingbullet') {
             this.vfx.spawnBulletImpact(p.x, p.y);
             this.audio.playBulletHit();
+          } else if (p.kind === 'heart') {
+            this.vfx.spawnHitSpark(p.x, p.y, true, '#f472b6');
+            this.audio.playHit(false);
+          } else if (p.kind === 'like') {
+            this.vfx.spawnHitSpark(p.x, p.y, true, '#facc15');
+            this.audio.playDumbbellHit();
           } else if (p.kind === 'dumbbell') {
             this.vfx.spawnDumbbellImpact(p.x, p.y);
             this.audio.playDumbbellHit();

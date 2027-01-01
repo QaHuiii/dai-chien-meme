@@ -355,6 +355,9 @@
       this.hero.weakenMult = 1.0;
       this.hero.shieldHp = 0;
       this.hero.shieldTimer = 0;
+      this.hero.titanTimer = 0;
+      this.hero.gatlingShotsLeft = 0;
+      this.hero.gatlingTimer = 0;
       this.hero.dotTimer = 0;
       this.hero.dotTickAccum = 0;
       this.hero.dotDps = 0;
@@ -630,9 +633,15 @@
           if (res.perfectDodged) continue;
           this.dummy.hp = 9999;
           this.dummy.displayHp = 9999;
-          if (p.kind === 'bullet') {
+          if (p.kind === 'bullet' || p.kind === 'pinkbullet' || p.kind === 'gatlingbullet') {
             this.vfx.spawnBulletImpact(p.x, p.y);
             this.audio.playBulletHit();
+          } else if (p.kind === 'heart') {
+            this.vfx.spawnHitSpark(p.x, p.y, true, '#f472b6');
+            this.audio.playHit(false);
+          } else if (p.kind === 'like') {
+            this.vfx.spawnHitSpark(p.x, p.y, true, '#facc15');
+            this.audio.playDumbbellHit();
           } else if (p.kind === 'dumbbell') {
             this.vfx.spawnDumbbellImpact(p.x, p.y);
             this.audio.playDumbbellHit();

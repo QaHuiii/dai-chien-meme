@@ -64,6 +64,10 @@
       this.weakenMult = 1.0;
       this.shieldHp = 0;
       this.shieldTimer = 0;
+      this.titanTimer = 0;
+      this.gatlingShotsLeft = 0;
+      this.gatlingTimer = 0;
+      this.gatlingSkillDef = null;
       this.dotTimer = 0;
       this.dotTickAccum = 0;
       this.dotDps = 0;
@@ -127,6 +131,10 @@
       this.weakenMult = 1.0;
       this.shieldHp = 0;
       this.shieldTimer = 0;
+      this.titanTimer = 0;
+      this.gatlingShotsLeft = 0;
+      this.gatlingTimer = 0;
+      this.gatlingSkillDef = null;
       this.dotTimer = 0;
       this.dotTickAccum = 0;
       this.dotDps = 0;
@@ -228,7 +236,11 @@
       const base = root.MemePK.Config.SKILLS[skillKey];
       if (!base) return null;
       const ov = this.charDef && this.charDef.skillOverrides && this.charDef.skillOverrides[skillKey];
-      return ov ? Object.assign({}, base, ov) : base;
+      const merged = ov ? Object.assign({}, base, ov) : Object.assign({}, base);
+      if (this.titanTimer > 0 && skillKey !== 'skill4') {
+        merged.damage = Math.round((merged.damage || 30) * 1.40);
+      }
+      return merged;
     }
 
     canUseSkill(skillKey) {
@@ -288,13 +300,48 @@
           if (audio.playShieldUp) audio.playShieldUp();
         }
         else audio.playTongue();
+        if (def.selfHeal > 0 && this.hp < this.maxHp) {
+          this.hp = Math.min(this.maxHp, this.hp + def.selfHeal);
+          vfx.spawnFloatingText(this.x, this.y - 190, '+' + def.selfHeal + ' HP 💚', '#4ade80', 1.1);
+        }
+        if (def.speedBuffDuration > 0) {
+          this.speedBuffTimer = Math.max(this.speedBuffTimer, def.speedBuffDuration);
+          vfx.spawnFloatingText(this.x, this.y - 210, 'PẰNG! +35% TỐC 🏃', '#f472b6', 1.12);
+        }
+        if (def.selfInvuln > 0) this.invulnTimer = Math.max(this.invulnTimer, def.selfInvuln);
       } else if (skillKey === 'skill2') {
+        if (def.selfInvuln > 0) this.invulnTimer = Math.max(this.invulnTimer, def.selfInvuln);
+        if (def.gacha5050) {
+          const isGreen = Math.random() < 0.5;
+          if (isGreen) {
+            this.shieldHp = Math.max(this.shieldHp, 110);
+            this.shieldTimer = 4.5;
+            this.speedBuffTimer = Math.max(this.speedBuffTimer, 2.8);
+            if (audio.playShieldUp) audio.playShieldUp();
+            vfx.spawnDoubleJumpRing(this.x, this.y - 72, '#22c55e');
+            vfx.spawnFloatingText(this.x, this.y - 205, 'XANH! +KHIÊN +TỐC 🟢', '#4ade80', 1.25);
+          } else {
+            this.hp = Math.max(1, this.hp - 12);
+            if (opponent && opponent.state !== 'ko') {
+              const redHit = Object.assign({}, def, {
+                damage: 148,
+                floatingWord: 'SÉT ĐỎ! -148 ⚡',
+                color: '#ef4444'
+              });
+              opponent.receiveHit(redHit, this, vfx, audio);
+              vfx.spawnHammerSlam(opponent.x, root.MemePK.Config.ARENA.GROUND_Y, '#ef4444');
+            }
+            this.pendingShake = 18;
+            vfx.spawnFloatingText(this.x, this.y - 205, 'ĐỎ! TỰ GIẬT -12 HP 🔴', '#ef4444', 1.25);
+          }
+        }
         if (def.teleportBehind) audio.playPoliteTeleport();
         else if (def.burrowAmbush && audio.playCaveBurrow) audio.playCaveBurrow();
         else if (def.sfx === 'wheelchairram' && audio.playWheelchairRam) audio.playWheelchairRam();
         else if (def.sfx === 'hatvortex' && audio.playHatVortex) audio.playHatVortex();
         else if (def.type !== 'projectile') audio.playWater();
       } else if (skillKey === 'skill3') {
+        if (def.selfInvuln > 0) this.invulnTimer = Math.max(this.invulnTimer, def.selfInvuln);
         if (def.sfx === 'uppercut') audio.playUppercut();
         else if (def.sfx === 'chairdrift') audio.playChairDrift();
         else if (def.sfx === 'carrotrush') audio.playCarrotRocket();
@@ -308,7 +355,23 @@
           vfx.spawnFeatherBurst(this.x, this.y, this.facing);
         } else audio.playHammerJump();
       } else if (skillKey === 'skill4') {
-        if (def.ultimateType === 'skydrop' || def.ultimateType === 'okstamp' || def.ultimateType === 'duckstampede' || def.ultimateType === 'bsod' || def.ultimateType === 'carrotmeteor' || def.ultimateType === 'lizardspam' || def.ultimateType === 'timestop' || def.ultimateType === 'blizzard' || def.ultimateType === 'duckmarch' || def.ultimateType === 'carrotbarrage' || def.ultimateType === 'soryegeton' || def.ultimateType === 'goalrain' || def.ultimateType === 'signstorm') {
+        if (def.ultimateType === 'titan') {
+          this.titanTimer = 5.0;
+          this.shieldHp = Math.max(this.shieldHp, 160);
+          this.shieldTimer = 5.0;
+          vfx.triggerUltFlash('#facc15', 0.34);
+          vfx.spawnAuraBurst(this.x, this.y, '#facc15');
+          vfx.spawnFloatingText(this.x, this.y - 235, 'HÓA THẦN TITAN 1.55x!! 👑', '#fde047', 1.42);
+          if (audio.playHammerSlam) audio.playHammerSlam();
+          this.pendingShake = 18;
+        } else if (def.ultimateType === 'gatling8') {
+          this.gatlingShotsLeft = 8;
+          this.gatlingTimer = 0.02;
+          this.gatlingSkillDef = Object.assign({}, def, { type: 'projectile', projSpeed: 1020 });
+          vfx.triggerUltFlash('#ec4899', 0.3);
+          vfx.spawnFloatingText(this.x, this.y - 205, 'SÚNG MÁY 6 NÒNG HỒNG!! 🔥', '#f472b6', 1.38);
+          this.pendingShake = 14;
+        } else if (def.ultimateType === 'skydrop' || def.ultimateType === 'okstamp' || def.ultimateType === 'duckstampede' || def.ultimateType === 'bsod' || def.ultimateType === 'carrotmeteor' || def.ultimateType === 'lizardspam' || def.ultimateType === 'timestop' || def.ultimateType === 'blizzard' || def.ultimateType === 'duckmarch' || def.ultimateType === 'carrotbarrage' || def.ultimateType === 'soryegeton' || def.ultimateType === 'goalrain' || def.ultimateType === 'signstorm' || def.ultimateType === 'ragecouncil' || def.ultimateType === 'dualbutton') {
           const arena = root.MemePK.Config.ARENA;
           const targetX = opponent ? opponent.x : (this.x + this.facing * 240);
           this.skyDropX = Math.max(arena.LEFT_BOUND + 60, Math.min(arena.RIGHT_BOUND - 60, targetX));
@@ -406,6 +469,34 @@
       if (this.shieldTimer > 0) {
         this.shieldTimer = Math.max(0, this.shieldTimer - dt);
         if (this.shieldTimer <= 0) this.shieldHp = 0;
+      }
+      if (this.titanTimer > 0) {
+        this.titanTimer = Math.max(0, this.titanTimer - dt);
+      }
+      if (this.gatlingShotsLeft > 0 && this.state !== 'ko') {
+        this.gatlingTimer -= dt;
+        if (this.gatlingTimer <= 0 && !this.pendingProjectile) {
+          this.gatlingShotsLeft--;
+          this.gatlingTimer = 0.085;
+          const jitterY = ((this.gatlingShotsLeft % 3) - 1) * 18;
+          this.pendingProjectile = {
+            ownerId: this.id,
+            kind: 'gatlingbullet',
+            isTrap: false,
+            x: this.x + this.facing * 88,
+            y: this.y - 96 + jitterY,
+            vx: this.facing * 1040,
+            vy: 0,
+            gravity: 0,
+            bouncesLeft: 0,
+            w: 58,
+            h: 22,
+            rot: 0,
+            skillDef: this.gatlingSkillDef || this.getSkillDef('skill4')
+          };
+          if (audio.playBulletHit) audio.playBulletHit();
+          this.pendingShake = Math.max(this.pendingShake, 6);
+        }
       }
       if (this.dotTimer > 0 && this.state !== 'ko') {
         this.dotTimer = Math.max(0, this.dotTimer - dt);
@@ -911,6 +1002,24 @@
         } else if (def.type !== 'projectile' && frameIdx === 2) {
           vfx.spawnWaterBurst(this.x + this.facing * 75, this.y - 96, this.facing);
         }
+      } else if (skillKey === 'skill3' && def.multiShot3 && (frameIdx === 1 || frameIdx === 2 || frameIdx === 3)) {
+        this.pendingProjectile = {
+          ownerId: this.id,
+          kind: 'pinkbullet',
+          isTrap: false,
+          x: this.x + this.facing * 68,
+          y: this.y - 92 - (frameIdx - 1) * 16,
+          vx: this.facing * 880,
+          vy: 0,
+          gravity: 0,
+          bouncesLeft: 0,
+          w: 36,
+          h: 16,
+          rot: 0,
+          skillDef: def
+        };
+        if (audio.playBrickThrow) audio.playBrickThrow();
+        if (frameIdx === 1) vfx.spawnFloatingText(this.x, this.y - 195, 'JOHN WICK! 🔫', '#f472b6', 1.15);
       } else if (skillKey === 'skill3' && frameIdx === 1 && def.airLift) {
         this.vy = def.airLift;
         this.y = Math.min(this.y, groundY - 4);
@@ -1035,6 +1144,28 @@
           } else if (frameIdx === 5) {
             vfx.spawnFloatingText(this.x, this.y - 175, '0/10 RỒI!! ♿', '#cbd5e1', 1.1);
           }
+        } else if (def.ultimateType === 'ragecouncil') {
+          if (frameIdx === 1) {
+            vfx.triggerUltFlash('#facc15', 0.34);
+            vfx.spawnFloatingText(this.x, this.y - 205, 'HỘI ĐỒNG RAGE 2010!! 😂', '#fde047', 1.38);
+          } else if (frameIdx >= 2 && frameIdx <= 4) {
+            const ox = (frameIdx - 3) * 145;
+            vfx.spawnAuraBurst(this.skyDropX + ox, groundY, '#facc15');
+            if (audio.playHammerSlam) audio.playHammerSlam();
+            this.pendingShake = 20;
+            if (frameIdx === 2) vfx.spawnFloatingText(this.skyDropX, groundY - 220, 'TROLLFACE! PROBLEM? 😂', '#fff', 1.4);
+          }
+        } else if (def.ultimateType === 'dualbutton') {
+          if (frameIdx === 1) {
+            vfx.triggerUltFlash('#ef4444', 0.32);
+            vfx.spawnFloatingText(this.x, this.y - 205, 'BẤM CẢ HAI NÚT!! 🟢🔴', '#fde047', 1.4);
+          } else if (frameIdx >= 2 && frameIdx <= 4) {
+            const col = frameIdx % 2 === 0 ? '#ef4444' : '#22c55e';
+            vfx.spawnHammerSlam(this.skyDropX + (frameIdx - 3) * 115, groundY, col);
+            if (audio.playHammerSlam) audio.playHammerSlam();
+            this.pendingShake = 22;
+            if (frameIdx === 2) vfx.spawnFloatingText(this.skyDropX, groundY - 225, 'BÙM!! XANH + ĐỎ!! ⚡', col, 1.42);
+          }
         } else if (def.ultimateType === 'skydrop') {
           if (frameIdx === 2) {
             this.skyDropProgress = 0.05;
@@ -1137,7 +1268,7 @@
       if (!def || def.type === 'projectile') return null;
       if (def.activeFrames.indexOf(this.frame) === -1) return null;
 
-      if (def.ultimateType === 'skydrop' || def.ultimateType === 'okstamp' || def.ultimateType === 'duckstampede' || def.ultimateType === 'duckmarch' || def.ultimateType === 'bsod' || def.ultimateType === 'carrotmeteor' || def.ultimateType === 'carrotbarrage' || def.ultimateType === 'blizzard' || def.ultimateType === 'lizardspam' || def.ultimateType === 'timestop' || def.ultimateType === 'soryegeton' || def.ultimateType === 'goalrain' || def.ultimateType === 'signstorm') {
+      if (def.ultimateType === 'skydrop' || def.ultimateType === 'okstamp' || def.ultimateType === 'duckstampede' || def.ultimateType === 'duckmarch' || def.ultimateType === 'bsod' || def.ultimateType === 'carrotmeteor' || def.ultimateType === 'carrotbarrage' || def.ultimateType === 'blizzard' || def.ultimateType === 'lizardspam' || def.ultimateType === 'timestop' || def.ultimateType === 'soryegeton' || def.ultimateType === 'goalrain' || def.ultimateType === 'signstorm' || def.ultimateType === 'ragecouncil' || def.ultimateType === 'dualbutton') {
         const groundY = root.MemePK.Config.ARENA.GROUND_Y;
         const r = def.aoeRadius || 155;
         return {
@@ -1150,15 +1281,16 @@
       }
 
       const box = def.hitbox;
-      const x1 = this.x + this.facing * box.xMin;
-      const x2 = this.x + this.facing * box.xMax;
+      const titanMult = this.titanTimer > 0 ? 1.35 : 1.0;
+      const x1 = this.x + this.facing * box.xMin * titanMult;
+      const x2 = this.x + this.facing * box.xMax * titanMult;
       const minX = Math.min(x1, x2);
       const maxX = Math.max(x1, x2);
       return {
         x: minX,
-        y: this.y - box.yTop,
+        y: this.y - box.yTop * titanMult,
         w: maxX - minX,
-        h: box.yTop - box.yBottom,
+        h: (box.yTop - box.yBottom) * titanMult,
         skillDef: def
       };
     }
@@ -1276,8 +1408,8 @@
         return { dodged: false, blocked: true, ko: false, damage: dmg };
       }
 
-      // Full hit (check Super Armor!)
-      let hasSuperArmor = false;
+      // Full hit (check Super Armor or Titan Form!)
+      let hasSuperArmor = this.titanTimer > 0;
       if (this.state === 'skill' && this.activeSkill) {
         const myDef = this.getSkillDef(this.activeSkill);
         if (myDef && myDef.superArmor) hasSuperArmor = true;
@@ -1374,7 +1506,7 @@
       } else {
         this.vx = kbDir * skillDef.kbX;
       }
-      if (skillDef.confuseDuration > 0 && attacker.frame >= 4) {
+      if (skillDef.confuseDuration > 0 && (skillDef.type === 'projectile' || attacker.frame >= 4)) {
         const already = this.confuseTimer >= 2.2;
         this.confuseTimer = Math.max(this.confuseTimer, skillDef.confuseDuration);
         if (!already) {
@@ -1390,8 +1522,8 @@
       const label = skillDef.isUltimate ? ('-' + dmg + '!') : ('-' + dmg);
       const textCol = skillDef.isUltimate ? '#ffe85c' : (isHeavy ? '#ff9d47' : '#ffffff');
       vfx.spawnFloatingText(this.x, this.y - 175, label, textCol, isHeavy ? 1.25 : 1.0);
-      if (skillDef.floatingWord === 'BONK!' || skillDef.floatingWord === 'BỐP!' || skillDef.floatingWord === 'VỠ MÀN!' || skillDef.floatingWord === 'XOÁY!' || skillDef.floatingWord === 'RỤNG ĐUÔI!' || skillDef.floatingWord === 'BẪY ĐUÔI!' || skillDef.floatingWord === 'KÉO LẠI!!' || skillDef.floatingWord === 'XIN LỖI Ạ!' || skillDef.floatingWord === 'À HÚ! 🙂' || skillDef.floatingWord === 'MỜI TRÀ ☕') {
-        vfx.spawnFloatingText(this.x, this.y - 200, skillDef.floatingWord, skillDef.color || '#fde047', 1.3);
+      if (skillDef.floatingWord === 'BONK!' || skillDef.floatingWord === 'BỐP!' || skillDef.floatingWord === 'VỠ MÀN!' || skillDef.floatingWord === 'XOÁY!' || skillDef.floatingWord === 'RỤNG ĐUÔI!' || skillDef.floatingWord === 'BẪY ĐUÔI!' || skillDef.floatingWord === 'KÉO LẠI!!' || skillDef.floatingWord === 'XIN LỖI Ạ!' || skillDef.floatingWord === 'À HÚ! 🙂' || skillDef.floatingWord === 'MỜI TRÀ ☕' || skillDef.floatingWord === 'CƯỚP NỘ! 😂' || skillDef.floatingWord === 'ROFL!! 🌀' || skillDef.floatingWord === 'ÚP RỔ!! 🏀' || skillDef.floatingWord === 'MỒ HÔI! 💦' || skillDef.floatingWord === 'KHÓA CHIÊU! 🔇' || skillDef.floatingWord === 'BỤNG MỠ! 🛡️' || skillDef.floatingWord === 'LIKE!! 👍' || skillDef.floatingWord === 'DISLIKE! +35% 👎' || skillDef.floatingWord === 'PẰNG!! 🚩' || skillDef.floatingWord === 'MÊ HOẶC! 💖' || skillDef.floatingWord === 'SÉT ĐỎ! -148 ⚡') {
+        vfx.spawnFloatingText(this.x, this.y - 200, skillDef.floatingWord, skillDef.color || '#fde047', 1.25);
       }
       audio.playHit(isHeavy);
 
@@ -1462,10 +1594,22 @@
         ctx.scale(pose.sx, pose.sy);
       }
 
-      const dw = fr.w * scale;
-      const dh = fr.h * scale;
-      const ox = fr.pivotX * scale;
-      const oy = fr.pivotY * scale;
+      const titanScale = this.titanTimer > 0 ? 1.55 : 1.0;
+      const drawScale = scale * titanScale;
+      const dw = fr.w * drawScale;
+      const dh = fr.h * drawScale;
+      const ox = fr.pivotX * drawScale;
+      const oy = fr.pivotY * drawScale;
+
+      if (this.titanTimer > 0) {
+        ctx.save();
+        const tg = ctx.createRadialGradient(0, -110 * titanScale, 15, 0, -110 * titanScale, 140 * titanScale);
+        tg.addColorStop(0, 'rgba(253, 224, 71, 0.35)');
+        tg.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = tg;
+        ctx.beginPath(); ctx.arc(0, -110 * titanScale, 140 * titanScale, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
 
       if (this.flashTimer > 0) {
         if (!window.MemePK.IS_MOBILE) ctx.filter = 'brightness(1.85)';

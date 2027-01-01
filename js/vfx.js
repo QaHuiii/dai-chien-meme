@@ -388,6 +388,63 @@
         const p = projectiles[i];
         const dir = p.vx >= 0 ? 1 : -1;
 
+        if (p.kind === 'like') {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * 0.45);
+          ctx.fillStyle = '#fde047';
+          ctx.strokeStyle = '#713f12';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.font = '900 26px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('👍', 0, 1);
+          ctx.restore();
+          continue;
+        }
+
+        if (p.kind === 'heart') {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          const hg = ctx.createRadialGradient(0, 0, 4, 0, 0, 34);
+          hg.addColorStop(0, 'rgba(244, 114, 182, 0.85)');
+          hg.addColorStop(1, 'rgba(244, 114, 182, 0)');
+          ctx.fillStyle = hg;
+          ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '900 32px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('💖', 0, 1);
+          ctx.restore();
+          continue;
+        }
+
+        if (p.kind === 'pinkbullet' || p.kind === 'gatlingbullet') {
+          const isGat = p.kind === 'gatlingbullet';
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          const tr = ctx.createLinearGradient(-dir * (isGat ? 70 : 40), 0, 0, 0);
+          tr.addColorStop(0, 'rgba(236, 72, 153, 0)');
+          tr.addColorStop(1, isGat ? 'rgba(253, 224, 71, 0.92)' : 'rgba(244, 114, 182, 0.85)');
+          ctx.strokeStyle = tr;
+          ctx.lineWidth = isGat ? 16 : 9;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-dir * (isGat ? 70 : 40), 0);
+          ctx.lineTo(0, 0);
+          ctx.stroke();
+          ctx.fillStyle = isGat ? '#fde047' : '#f472b6';
+          ctx.strokeStyle = '#831843';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, isGat ? 20 : 12, isGat ? 9 : 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+          continue;
+        }
+
         if (p.kind === 'dumbbell') {
           ctx.save();
           ctx.translate(p.x, p.y);
