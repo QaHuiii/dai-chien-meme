@@ -2626,75 +2626,109 @@ kbd {
   touch-action: pan-x;
 }
 
-/* ---- LEFT THUMB: BLOCK + SLIDEABLE MOVE PAD ---- */
+/* ---- LEFT THUMB: BLOCK + CIRCULAR VIRTUAL JOYSTICK ---- */
 .mc-left {
   position: absolute;
-  left: max(14px, env(safe-area-inset-left));
-  bottom: max(14px, env(safe-area-inset-bottom));
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
   pointer-events: none;
 }
 
-.mc-move-pad {
+.mc-joystick {
   position: relative;
-  width: 156px;
-  height: 76px;
-  border-radius: 38px;
-  background: rgba(10, 16, 30, 0.56);
-  border: 2px solid rgba(255, 255, 255, 0.28);
-  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45), 0 6px 20px rgba(0, 0, 0, 0.42);
-  display: grid;
-  grid-template-columns: 1fr 2px 1fr;
-  align-items: center;
-  overflow: hidden;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(14, 24, 44, 0.34) 0%, rgba(8, 14, 28, 0.62) 100%);
+  border: 2.5px solid rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.5), 0 6px 20px rgba(0, 0, 0, 0.45);
   pointer-events: auto;
   touch-action: none;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
-.mc-dir-btn {
-  height: 100%;
-  display: grid;
-  place-items: center;
-  font-size: 24px;
+.mc-joystick.dragging {
+  border-color: rgba(125, 211, 252, 0.68);
+}
+
+.mc-joystick.flash-dash {
+  border-color: #38bdf8;
+  box-shadow: inset 0 0 22px rgba(56, 189, 248, 0.45), 0 0 22px rgba(56, 189, 248, 0.85);
+}
+
+.mc-joystick.flash-jump {
+  border-color: #fde047;
+  box-shadow: inset 0 0 18px rgba(253, 224, 71, 0.38), 0 0 18px rgba(253, 224, 71, 0.72);
+}
+
+.mc-joystick.flash-dodge {
+  border-color: #22d3ee;
+  box-shadow: inset 0 0 18px rgba(34, 211, 238, 0.38), 0 0 18px rgba(34, 211, 238, 0.75);
+}
+
+.mc-joy-ring {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.mc-joy-ind {
+  position: absolute;
+  font-size: 11px;
   font-weight: 900;
-  color: rgba(241, 245, 249, 0.8);
-  transition: background 0.08s ease, color 0.08s ease;
+  line-height: 1;
+  color: rgba(241, 245, 249, 0.45);
   pointer-events: none;
+  transition: color 0.08s ease, transform 0.08s ease, text-shadow 0.08s ease;
 }
 
-.mc-dir-btn.active {
-  background: rgba(61, 220, 132, 0.34);
-  color: #a9ffd0;
-  text-shadow: 0 0 10px rgba(61, 220, 132, 0.9);
+.mc-ind-up { top: 6px; left: 50%; transform: translateX(-50%); }
+.mc-ind-down { bottom: 6px; left: 50%; transform: translateX(-50%); }
+.mc-ind-left { left: 7px; top: 50%; transform: translateY(-50%); }
+.mc-ind-right { right: 7px; top: 50%; transform: translateY(-50%); }
+
+.mc-ind-left.active,
+.mc-ind-right.active {
+  color: #86efac;
+  text-shadow: 0 0 10px rgba(74, 222, 128, 0.95);
 }
 
-.mc-pad-divider {
-  width: 2px;
-  height: 44%;
-  background: rgba(255, 255, 255, 0.16);
-  pointer-events: none;
+.mc-ind-up.active {
+  color: #fde047;
+  text-shadow: 0 0 10px rgba(253, 224, 71, 0.95);
 }
 
-.mc-pad-knob {
+.mc-ind-down.active {
+  color: #67e8f9;
+  text-shadow: 0 0 10px rgba(34, 211, 238, 0.95);
+}
+
+.mc-joy-knob {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.28), rgba(56, 189, 248, 0.14));
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
-  opacity: 0;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.65), rgba(56, 189, 248, 0.36) 58%, rgba(15, 23, 42, 0.82) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.35);
   pointer-events: none;
-  transition: opacity 0.1s ease;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
-.mc-move-pad.dragging .mc-pad-knob {
-  opacity: 1;
+.mc-joystick.dragging .mc-joy-knob {
+  transition: none;
+  border-color: #bae6fd;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.72), 0 4px 14px rgba(0, 0, 0, 0.6);
 }
 
 .mc-btn {
@@ -2720,10 +2754,10 @@ kbd {
 }
 
 .mc-block-btn {
-  width: 64px;
-  height: 50px;
-  border-radius: 16px;
-  margin-left: 6px;
+  width: 68px;
+  height: 42px;
+  border-radius: 14px;
+  margin-left: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2810,7 +2844,9 @@ kbd {
 .mc-util-row {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 7px;
+  margin-right: 4px;
   pointer-events: none;
 }
 
@@ -2827,23 +2863,6 @@ kbd {
   width: 24px;
   height: 24px;
   font-size: 16px;
-}
-
-.mc-jump-btn {
-  width: 48px;
-  height: 44px;
-  border-color: rgba(134, 239, 172, 0.75);
-  background: rgba(16, 62, 42, 0.72);
-}
-
-.mc-dash-btn {
-  border-color: rgba(56, 189, 248, 0.75);
-  background: rgba(12, 54, 78, 0.72);
-}
-
-.mc-dodge-btn {
-  border-color: rgba(34, 211, 238, 0.75);
-  background: rgba(10, 62, 76, 0.72);
 }
 
 .mc-tag-btn {
@@ -3148,6 +3167,7 @@ kbd {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    text-shadow: 0 1px 4px #000, 0 0 8px rgba(0, 0, 0, 0.9);
   }
 
   .dots {

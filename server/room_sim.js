@@ -303,7 +303,7 @@ class EventRecorderAudio {
 function makeEmptyInputState() {
   return {
     held: { left: false, right: false, block: false },
-    queued: { jumpPressed: false, dash: false, dodge: false, tag: null, jCombo: false, skill: null, skillDir: 0 }
+    queued: { jumpPressed: false, fastFall: false, dash: false, dashDir: 0, dodge: false, tag: null, jCombo: false, skill: null, skillDir: 0 }
   };
 }
 
@@ -457,7 +457,11 @@ class RoomSimulation {
     if (this.phase !== 'fighting') return;
 
     if (msg.jumpPressed) slot.queued.jumpPressed = true;
-    if (msg.dash) slot.queued.dash = true;
+    if (msg.fastFall) slot.queued.fastFall = true;
+    if (msg.dash) {
+      slot.queued.dash = true;
+      if (msg.dashDir === -1 || msg.dashDir === 1) slot.queued.dashDir = msg.dashDir;
+    }
     if (msg.dodge) slot.queued.dodge = true;
     if (typeof msg.tag === 'number' && msg.tag >= -1 && msg.tag < 3) slot.queued.tag = Math.floor(msg.tag);
     if (msg.jCombo) {
@@ -477,7 +481,9 @@ class RoomSimulation {
       right: slot.held.right,
       block: slot.held.block,
       jumpPressed: slot.queued.jumpPressed,
+      fastFall: slot.queued.fastFall,
       dash: slot.queued.dash,
+      dashDir: slot.queued.dashDir,
       dodge: slot.queued.dodge,
       tag: slot.queued.tag,
       jCombo: slot.queued.jCombo,
@@ -485,7 +491,9 @@ class RoomSimulation {
       skillDir: slot.queued.skillDir
     };
     slot.queued.jumpPressed = false;
+    slot.queued.fastFall = false;
     slot.queued.dash = false;
+    slot.queued.dashDir = 0;
     slot.queued.dodge = false;
     slot.queued.tag = null;
     slot.queued.jCombo = false;

@@ -89,10 +89,12 @@
 
       this.keys = new Set();
       this.queuedJump = false;
+      this.queuedFastFall = false;
       this.queuedJ = false;
       this.queuedSkill = null;
       this.queuedSkillDir = 0;
       this.queuedDash = false;
+      this.queuedDashDir = 0;
       this.queuedDodge = false;
       this.queuedTag = null;
       this.lastFrameTime = performance.now();
@@ -1914,10 +1916,12 @@
       this.hitstopTimer = 0;
       this.shakeMag = 0;
       this.queuedJump = false;
+      this.queuedFastFall = false;
       this.queuedJ = false;
       this.queuedSkill = null;
       this.queuedSkillDir = 0;
       this.queuedDash = false;
+      this.queuedDashDir = 0;
       this.queuedDodge = false;
       this.queuedTag = null;
       this.phase = 'intro';
@@ -1944,8 +1948,10 @@
         left: this.keys.has('a') || this.keys.has('arrowleft') || !!(ms && ms.left),
         right: this.keys.has('d') || this.keys.has('arrowright') || !!(ms && ms.right),
         jumpPressed: this.queuedJump,
+        fastFall: this.queuedFastFall,
         block: this.keys.has('s') || this.keys.has('arrowdown') || !!(ms && ms.block),
         dash: this.queuedDash,
+        dashDir: this.queuedDashDir,
         dodge: this.queuedDodge,
         tag: this.queuedTag,
         jCombo: this.queuedJ,
@@ -1953,10 +1959,12 @@
         skillDir: this.queuedSkillDir
       };
       this.queuedJump = false;
+      this.queuedFastFall = false;
       this.queuedJ = false;
       this.queuedSkill = null;
       this.queuedSkillDir = 0;
       this.queuedDash = false;
+      this.queuedDashDir = 0;
       this.queuedDodge = false;
       this.queuedTag = null;
       return inp;

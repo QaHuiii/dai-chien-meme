@@ -545,8 +545,21 @@
       // Check instant blink dash input
       if (input.dash && this.canDash()) {
         const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-        this.tryDash(moveDir !== 0 ? moveDir : this.facing, vfx, audio);
+        const dir = (input.dashDir === -1 || input.dashDir === 1) ? input.dashDir : (moveDir !== 0 ? moveDir : this.facing);
+        this.tryDash(dir, vfx, audio);
         return;
+      }
+
+      // Fast-fall when airborne (triggered by joystick down flick on mobile)
+      if (input.fastFall && !onGround && this.state !== 'hurt' && this.state !== 'ko' && this.state !== 'skill' && this.freezeTimer <= 0) {
+        const ffVel = cfg.FIGHTER.FAST_FALL_VEL || 1380;
+        if (this.vy < ffVel) {
+          this.vy = ffVel;
+          this.frame = 0;
+          if (vfx && vfx.spawnDoubleJumpRing) {
+            vfx.spawnDoubleJumpRing(this.x, this.y - 24, '#38bdf8');
+          }
+        }
       }
 
       // Capture J -> J (kick) and J -> K (skill1) cancel buffers while punching/kicking

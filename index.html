@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/ui/icon_trophy.png" />
   <title>Đại Chiến Meme — PK Arena (Online &amp; AI)</title>
-  <link rel="stylesheet" href="css/game.css?v=2" />
+  <link rel="stylesheet" href="css/game.css?v=3" />
 </head>
 <body>
   <div class="page">
@@ -173,21 +173,19 @@
 
       <!-- Mobile Touch Controls (shown on touch / mobile landscape mode) -->
       <div class="mobile-controls" id="mobileControls" aria-label="Phím điều khiển cảm ứng">
-        <!-- Left Thumb: Slideable Move Pad + Block -->
+        <!-- Left Thumb: Block + Circular Virtual Joystick -->
         <div class="mc-left">
           <button class="mc-btn mc-block-btn" id="mc_block" type="button" aria-label="Đỡ đòn">
             <span class="mc-btn-icon">🛡️</span>
             <span class="mc-btn-lbl">ĐỠ</span>
           </button>
-          <div class="mc-move-pad" id="mcMovePad" role="group" aria-label="Di chuyển trái phải">
-            <div class="mc-dir-btn mc-dir-left" id="mcDirLeft">
-              <span>◀</span>
-            </div>
-            <div class="mc-pad-divider"></div>
-            <div class="mc-dir-btn mc-dir-right" id="mcDirRight">
-              <span>▶</span>
-            </div>
-            <div class="mc-pad-knob" id="mcPadKnob"></div>
+          <div class="mc-joystick" id="mcJoystick" role="group" aria-label="Cần gạt di chuyển, nhảy, lướt, né">
+            <div class="mc-joy-ring"></div>
+            <span class="mc-joy-ind mc-ind-up" id="mcJoyUp">▲</span>
+            <span class="mc-joy-ind mc-ind-down" id="mcJoyDown">▼</span>
+            <span class="mc-joy-ind mc-ind-left" id="mcJoyLeft">◀</span>
+            <span class="mc-joy-ind mc-ind-right" id="mcJoyRight">▶</span>
+            <div class="mc-joy-knob" id="mcJoyKnob"></div>
           </div>
         </div>
 
@@ -199,31 +197,15 @@
           </div>
         </div>
 
-        <!-- Right Thumb: Arc Skill Cluster + Primary Attack + Utilities -->
+        <!-- Right Thumb: Tag Button + Arc Skill Cluster -->
         <div class="mc-right">
-          <!-- Utility Row (above main arc) -->
+          <!-- Utility Row (kept clean with only Tag/Switch; Jump/Dash/Dodge moved to joystick) -->
           <div class="mc-util-row">
             <button class="mc-btn mc-util-btn mc-tag-btn" id="mc_tag" type="button" aria-label="Đổi tướng">
               <span class="mc-icon">🔄</span>
               <span class="mc-cd-sweep"></span>
               <span class="mc-cd-text"></span>
               <span class="mc-mini-lbl">ĐỔI</span>
-            </button>
-            <button class="mc-btn mc-util-btn mc-dodge-btn" id="mc_dodge" type="button" aria-label="Né đòn">
-              <span class="mc-icon">🌀</span>
-              <span class="mc-cd-sweep"></span>
-              <span class="mc-cd-text"></span>
-              <span class="mc-mini-lbl">NÉ</span>
-            </button>
-            <button class="mc-btn mc-util-btn mc-dash-btn" id="mc_dash" type="button" aria-label="Lướt nhanh">
-              <span class="mc-icon">💨</span>
-              <span class="mc-cd-sweep"></span>
-              <span class="mc-cd-text"></span>
-              <span class="mc-mini-lbl">LƯỚT</span>
-            </button>
-            <button class="mc-btn mc-util-btn mc-jump-btn" id="mc_jump" type="button" aria-label="Nhảy">
-              <span class="mc-icon">⬆</span>
-              <span class="mc-mini-lbl">NHẢY</span>
             </button>
           </div>
 
@@ -623,11 +605,11 @@
   <script src="js/maps.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/vfx.js"></script>
-  <script src="js/fighter.js"></script>
+  <script src="js/fighter.js?v=3"></script>
   <script src="js/ai.js"></script>
   <script src="js/net.js"></script>
   <script src="js/simulator.js"></script>
-  <script src="js/mobile.js?v=2"></script>
-  <script src="js/game.js?v=2"></script>
+  <script src="js/mobile.js?v=3"></script>
+  <script src="js/game.js?v=3"></script>
 </body>
 </html>
