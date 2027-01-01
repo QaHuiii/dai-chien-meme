@@ -1,0 +1,19 @@
+# Dependencies & OS files
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+*.env
+.env.*
+
+# Dev/source assets not needed at runtime (reduces repo from 92MB to ~55MB)
+assets/characters/*/frames/
+assets/ui/raw_buttons.jpg
+tools/
+*.rar
+*.zip
+preview.html
+start_server.bat
+start_online_4g.bat
+
+assets/characters/*/raw/

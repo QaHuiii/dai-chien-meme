@@ -1,0 +1,18 @@
+{
+  "name": "Đại Chiến Meme — PK Arena",
+  "short_name": "Đại Chiến Meme",
+  "description": "Game đối kháng 3v3 Online & AI tối ưu cho điện thoại xoay ngang.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#05070e",
+  "theme_color": "#05070e",
+  "icons": [
+    {
+      "src": "assets/ui/icon_trophy.png",
+      "sizes": "170x172",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

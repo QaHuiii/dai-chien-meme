@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: dai-chien-meme
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: echo "No build step needed (pure Node.js)"
+    startCommand: node server/server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0

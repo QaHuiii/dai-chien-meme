@@ -1,0 +1,16 @@
+node_modules
+.git
+.gitignore
+assets/characters/*/frames
+assets/ui/raw_buttons.jpg
+tools
+*.rar
+*.zip
+*.bat
+*.log
+preview.html
+DEPLOY_VPS.md
+DEPLOY_CLOUD.md
+render.yaml
+
+assets/characters/*/raw
